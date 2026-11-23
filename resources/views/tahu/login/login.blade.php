@@ -49,7 +49,7 @@
             <button type="submit" class="btn btn-primary w-100">Masuk</button>
         </form>
 
-        <p class="text-center text-gray-500 mt-4 mb-0">
+        <p class="text-center text-blue-500 mt-4 mb-0">
             Belum punya akun?
             <a href="{{ route('login.create') }}" class="auth-link fw-bold">Tambah user</a>
         </p>

@@ -19,15 +19,8 @@
 
             <div class="mb-3">
                 <label for="name" class="form-label">Nama lengkap</label>
-                <input
-                    id="name"
-                    type="text"
-                    name="name"
-                    value="{{ old('name') }}"
-                    class="form-control @error('name') is-invalid @enderror"
-                    autocomplete="name"
-                    required
-                >
+                <input id="name" type="text" name="name" value="{{ old('name') }}"
+                    class="form-control @error('name') is-invalid @enderror" autocomplete="name" required>
                 @error('name')
                     <div class="invalid-feedback">{{ $message }}</div>
                 @enderror
@@ -35,15 +28,8 @@
 
             <div class="mb-3">
                 <label for="username" class="form-label">Username</label>
-                <input
-                    id="username"
-                    type="text"
-                    name="username"
-                    value="{{ old('username') }}"
-                    class="form-control @error('username') is-invalid @enderror"
-                    autocomplete="username"
-                    required
-                >
+                <input id="username" type="text" name="username" value="{{ old('username') }}"
+                    class="form-control @error('username') is-invalid @enderror" autocomplete="username" required>
                 @error('username')
                     <div class="invalid-feedback">{{ $message }}</div>
                 @enderror
@@ -51,15 +37,8 @@
 
             <div class="mb-3">
                 <label for="email" class="form-label">Email</label>
-                <input
-                    id="email"
-                    type="email"
-                    name="email"
-                    value="{{ old('email') }}"
-                    class="form-control @error('email') is-invalid @enderror"
-                    autocomplete="email"
-                    required
-                >
+                <input id="email" type="email" name="email" value="{{ old('email') }}"
+                    class="form-control @error('email') is-invalid @enderror" autocomplete="email" required>
                 @error('email')
                     <div class="invalid-feedback">{{ $message }}</div>
                 @enderror
@@ -67,15 +46,9 @@
 
             <div class="mb-3">
                 <label for="password" class="form-label">Password</label>
-                <input
-                    id="password"
-                    type="password"
-                    name="password"
-                    class="form-control @error('password') is-invalid @enderror"
-                    autocomplete="new-password"
-                    minlength="8"
-                    required
-                >
+                <input id="password" type="password" name="password"
+                    class="form-control @error('password') is-invalid @enderror" autocomplete="new-password" minlength="8"
+                    required>
                 @error('password')
                     <div class="invalid-feedback">{{ $message }}</div>
                 @enderror
@@ -83,15 +56,8 @@
 
             <div class="mb-4">
                 <label for="password_confirmation" class="form-label">Konfirmasi password</label>
-                <input
-                    id="password_confirmation"
-                    type="password"
-                    name="password_confirmation"
-                    class="form-control"
-                    autocomplete="new-password"
-                    minlength="8"
-                    required
-                >
+                <input id="password_confirmation" type="password" name="password_confirmation" class="form-control"
+                    autocomplete="new-password" minlength="8" required>
             </div>
 
             <button type="submit" class="btn btn-primary w-100">Simpan User</button>
