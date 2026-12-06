@@ -4,7 +4,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Temukan pilihan tahu putih dan tahu kuning dari Tahu YR.">
+    <meta name="description" content="Temukan produk tahu segar dari Tahu YR.">
     <title>Tahu YR - Menu Tahu</title>
     <link rel="icon" type="image/svg+xml" href="{{ asset('assets-admin/img/brand/dark.svg') }}">
     <link rel="stylesheet" href="{{ asset('assets-admin/css/volt.css') }}">
@@ -68,13 +68,18 @@
         }
 
         .header-action {
+            display: inline-flex;
+            align-items: center;
             border: 1px solid rgba(255, 255, 255, .6);
             border-radius: 999px;
+            background: transparent;
             color: #fff;
             padding: .55rem 1rem;
             text-decoration: none;
             font-size: .875rem;
             font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
         }
 
         .header-action:hover {
@@ -273,12 +278,16 @@
         }
 
         .featured-grid {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
             gap: 1.25rem;
         }
 
         .menu-card {
+            flex: 1 1 360px;
+            width: 100%;
+            max-width: 440px;
             overflow: hidden;
             border: 1px solid #eee5db;
             border-radius: .9rem;
@@ -337,6 +346,43 @@
             color: var(--food-red-dark);
         }
 
+        .product-empty-state {
+            grid-column: 1 / -1;
+            border: 1px dashed #e2d5c9;
+            border-radius: .9rem;
+            background: rgba(255, 255, 255, .72);
+            padding: 2.5rem 1.5rem;
+            text-align: center;
+        }
+
+        .product-empty-state h3 {
+            margin-bottom: .5rem;
+            font-weight: 800;
+        }
+
+        .product-empty-state p {
+            margin-bottom: 0;
+            color: var(--food-muted);
+        }
+
+        .menu-card-link {
+            display: block;
+            height: 100%;
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .menu-image {
+            display: block;
+            width: 100%;
+            object-fit: cover;
+        }
+
+        .menu-card-link:focus-visible {
+            outline: 3px solid var(--food-red);
+            outline-offset: -3px;
+        }
+
         .site-footer {
             background: #292523;
             color: rgba(255, 255, 255, .75);
@@ -352,10 +398,6 @@
         }
 
         @media (max-width: 991.98px) {
-            .featured-grid {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-            }
-
             .hero {
                 min-height: 340px;
             }
@@ -401,6 +443,17 @@
                 display: grid;
                 gap: .8rem;
                 padding: 1rem 0 1.25rem;
+            }
+
+            .mobile-nav-action {
+                border: 0;
+                background: transparent;
+                color: #fff;
+                padding: 0;
+                font: inherit;
+                font-size: .9rem;
+                font-weight: 600;
+                text-align: left;
             }
 
             .hero {
@@ -466,19 +519,6 @@
 </head>
 
 <body>
-    @php
-        $categories = [
-            ['name' => 'Semua', 'count' => '2 produk'],
-            ['name' => 'Tahu Putih', 'count' => '1 produk'],
-            ['name' => 'Tahu Kuning', 'count' => '1 produk'],
-        ];
-
-        $featuredItems = [
-            ['name' => 'Tahu Putih Segar', 'category' => 'Tahu Putih', 'description' => 'Tahu putih segar siap distribusi untuk kebutuhan pedagang dan rumah makan.', 'price' => 'Hubungi kami'],
-            ['name' => 'Tahu Kuning Segar', 'category' => 'Tahu Kuning', 'description' => 'Tahu kuning segar siap distribusi dengan kualitas terjaga.', 'price' => 'Hubungi kami'],
-        ];
-    @endphp
-
     <header class="site-header">
         <div class="container d-flex align-items-center justify-content-between">
             <a class="brand-mark" href="{{ url('/') }}">Tahu <span>YR</span></a>
@@ -487,9 +527,24 @@
                 <a href="{{ url('/') }}">Beranda</a>
                 <a href="#kategori">Kategori</a>
                 <a href="#menu-unggulan">Produk</a>
+                @if (! auth()->user()?->isAdministrator())
+                    <a href="{{ route('favorites.index') }}">Favorite</a>
+                @endif
             </nav>
 
-            <a class="header-action" href="{{ route('login.index') }}">Masuk akun</a>
+            <div class="d-flex align-items-center gap-2">
+                @auth
+                    @if (auth()->user()->isAdministrator())
+                        <a class="header-action" href="{{ route('admin.users.index') }}">Panel admin</a>
+                    @endif
+                    <form class="mb-0" method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button class="header-action" type="submit">Keluar</button>
+                    </form>
+                @else
+                    <a class="header-action" href="{{ route('login.index') }}">Masuk akun</a>
+                @endauth
+            </div>
 
             <details class="mobile-nav">
                 <summary aria-label="Buka navigasi">☰</summary>
@@ -497,7 +552,20 @@
                     <a href="{{ url('/') }}">Beranda</a>
                     <a href="#kategori">Kategori</a>
                     <a href="#menu-unggulan">Produk</a>
-                    <a href="{{ route('login.index') }}">Masuk akun</a>
+                    @if (! auth()->user()?->isAdministrator())
+                        <a href="{{ route('favorites.index') }}">Favorite</a>
+                    @endif
+                    @auth
+                        @if (auth()->user()->isAdministrator())
+                            <a href="{{ route('admin.users.index') }}">Panel admin</a>
+                        @endif
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+                            <button class="mobile-nav-action" type="submit">Keluar</button>
+                        </form>
+                    @else
+                        <a href="{{ route('login.index') }}">Masuk akun</a>
+                    @endauth
                 </nav>
             </details>
         </div>
@@ -509,7 +577,7 @@
                 <div class="hero-copy">
                     <div class="hero-kicker">Tahu segar, siap untuk kebutuhan distribusi</div>
                     <h1 id="hero-title">Dapatkan tahu berkualitas</h1>
-                    <p>Tahu putih dan tahu kuning segar untuk kebutuhan pasar, warung, dan rumah makan.</p>
+                    <p>Produk tahu segar untuk kebutuhan pasar, warung, rumah makan, dan keluarga.</p>
                     <a class="hero-button" href="#menu-unggulan">Lihat produk <span class="ms-2" aria-hidden="true">→</span></a>
                 </div>
                 <div class="image-skeleton hero-image-placeholder" role="img" aria-label="Placeholder gambar tahu">
@@ -525,7 +593,7 @@
         <section id="kategori" class="container py-4" aria-labelledby="category-title">
             <div class="section-heading">
                 <h2 id="category-title">Jelajahi kategori</h2>
-                <p>Pilih jenis tahu yang dibutuhkan untuk usaha Anda.</p>
+                <p>Jelajahi produk yang tersedia dari Tahu YR.</p>
             </div>
             <div class="category-list" role="group" aria-label="Filter menu berdasarkan kategori">
                 @foreach ($categories as $category)
@@ -545,30 +613,35 @@
         <section id="menu-unggulan" class="container py-4 py-lg-5" aria-labelledby="featured-title">
             <div class="section-heading d-flex flex-wrap align-items-end justify-content-between gap-3">
                 <div>
-                    <h2 id="featured-title">Produk tahu unggulan</h2>
-                    <p>Tahu putih dan tahu kuning segar untuk kebutuhan distribusi.</p>
+                    <h2 id="featured-title">Produk TahuYR </h2>
+                    <p>Pilih produk sesuai kebutuhan Anda.</p>
                 </div>
-                <a class="menu-link" href="#kategori">Lihat kategori <span aria-hidden="true">→</span></a>
+                <a class="menu-link" href="#kategori">Jelajahi produk <span aria-hidden="true">→</span></a>
             </div>
 
             <div class="featured-grid">
-                @foreach ($featuredItems as $item)
-                    <article class="menu-card" data-category="{{ strtolower($item['category']) }}">
-                        <div class="image-skeleton menu-image" role="img"
-                            aria-label="Placeholder gambar {{ $item['name'] }}">
-                            <span>Gambar menu</span>
-                        </div>
-                        <div class="menu-card-body">
-                            <span class="menu-tag">{{ $item['category'] }}</span>
-                            <h3>{{ $item['name'] }}</h3>
-                            <p>{{ $item['description'] }}</p>
-                            <div class="d-flex align-items-center justify-content-between gap-2">
-                                <span class="menu-price">{{ $item['price'] }}</span>
-                                <a class="menu-link" href="{{ route('login.index') }}">Hubungi</a>
+                @forelse ($products as $item)
+                    <article class="menu-card" data-category="semua">
+                        <a class="menu-card-link" href="{{ route('products.show', $item) }}">
+                            <img class="menu-image" src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($item->image_path) }}"
+                                alt="{{ $item->name }}" loading="lazy">
+                            <div class="menu-card-body">
+                                <span class="menu-tag">{{ $item->stock > 0 ? 'Stok tersedia' : 'Stok habis' }}</span>
+                                <h3>{{ $item->name }}</h3>
+                                <p>{{ $item->stock }} unit tersedia</p>
+                                <div class="d-flex align-items-center justify-content-between gap-2">
+                                    <span class="menu-price">Rp{{ number_format($item->price, 0, ',', '.') }}</span>
+                                    <span class="menu-link">Lihat detail <span aria-hidden="true">→</span></span>
+                                </div>
                             </div>
-                        </div>
+                        </a>
                     </article>
-                @endforeach
+                @empty
+                    <div class="product-empty-state">
+                        <h3>Belum ada produk</h3>
+                        <p>Produk baru akan tampil di sini setelah ditambahkan.</p>
+                    </div>
+                @endforelse
             </div>
         </section>
     </main>
@@ -582,6 +655,9 @@
             <nav class="d-flex flex-wrap gap-3 small" aria-label="Navigasi footer">
                 <a href="#kategori">Kategori</a>
                 <a href="#menu-unggulan">Produk</a>
+                @if (! auth()->user()?->isAdministrator())
+                    <a href="{{ route('favorites.index') }}">Favorite</a>
+                @endif
                 <a href="{{ route('login.index') }}">Masuk akun</a>
             </nav>
             <small class="w-100 pt-3 border-top border-secondary">© {{ date('Y') }} Tahu YR</small>

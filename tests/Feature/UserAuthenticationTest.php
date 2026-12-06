@@ -18,16 +18,58 @@ class UserAuthenticationTest extends TestCase
             'email' => 'tahu@example.com',
             'password' => 'password123',
             'password_confirmation' => 'password123',
+            'role' => User::ROLE_ADMINISTRATOR,
         ]);
 
-        $response->assertRedirect('/');
+        $response->assertRedirect(route('products.index'));
         $this->assertDatabaseHas('user', [
             'name' => 'Tahu Tester',
             'username' => 'tahu-tester',
             'email' => 'tahu@example.com',
+            'role' => User::ROLE_CUSTOMER,
         ]);
         $this->assertAuthenticated();
         $this->assertNotSame('password123', User::query()->where('email', 'tahu@example.com')->value('password'));
+    }
+
+    public function test_public_registration_form_does_not_offer_role_selection(): void
+    {
+        $response = $this->get(route('login.create'));
+
+        $response->assertOk()
+            ->assertDontSee('name="role"', false);
+    }
+
+    public function test_login_form_does_not_offer_role_selection(): void
+    {
+        $response = $this->get(route('login.index'));
+
+        $response->assertOk()
+            ->assertDontSee('name="role"', false);
+    }
+
+    public function test_navigation_shows_the_admin_panel_only_to_administrators(): void
+    {
+        $customer = User::factory()->create([
+            'role' => User::ROLE_CUSTOMER,
+        ]);
+        $administrator = User::factory()->create([
+            'role' => User::ROLE_ADMINISTRATOR,
+        ]);
+
+        $this->actingAs($customer)
+            ->get(route('products.index'))
+            ->assertSee(route('logout'), false)
+            ->assertDontSee(route('admin.users.index'), false)
+            ->assertDontSee(route('admin.products.create'), false)
+            ->assertSee(route('favorites.index'), false);
+
+        $this->actingAs($administrator)
+            ->get(route('products.index'))
+            ->assertSee(route('admin.users.index'), false)
+            ->assertDontSee(route('admin.products.create'), false)
+            ->assertDontSee(route('favorites.index'), false)
+            ->assertSee(route('logout'), false);
     }
 
     public function test_user_can_log_in_with_their_email_and_password(): void
@@ -44,7 +86,34 @@ class UserAuthenticationTest extends TestCase
             'password' => 'password123',
         ]);
 
-        $response->assertRedirect('/');
+        $response->assertRedirect(route('products.index'));
         $this->assertAuthenticatedAs($user);
+    }
+
+    public function test_administrator_login_redirects_to_user_management(): void
+    {
+        $administrator = User::factory()->create([
+            'email' => 'admin@example.com',
+            'password' => 'password123',
+            'role' => User::ROLE_ADMINISTRATOR,
+        ]);
+
+        $response = $this->post(route('login.authenticate'), [
+            'email' => 'admin@example.com',
+            'password' => 'password123',
+        ]);
+
+        $response->assertRedirect(route('admin.users.index'));
+        $this->assertAuthenticatedAs($administrator);
+    }
+
+    public function test_user_can_log_out_and_invalidate_their_session(): void
+    {
+        $user = User::factory()->create();
+
+        $response = $this->actingAs($user)->post(route('logout'));
+
+        $response->assertRedirect(route('products.index'));
+        $this->assertGuest();
     }
 }

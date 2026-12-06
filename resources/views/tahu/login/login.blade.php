@@ -51,7 +51,7 @@
 
         <p class="text-center text-blue-500 mt-4 mb-0">
             Belum punya akun?
-            <a href="{{ route('login.create') }}" class="auth-link fw-bold">Tambah user</a>
+            <a href="{{ route('login.create') }}" class="auth-link fw-bold">Daftar akun</a>
         </p>
     </div>
 @endsection

@@ -3,22 +3,24 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class UserController extends Controller
 {
-    public function index()
+    public function index(): View
     {
         return view('tahu.login.login');
     }
 
-    public function create()
+    public function create(): View
     {
         return view('tahu.login.createUser');
     }
 
-    public function store(Request $request)
+    public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
@@ -27,15 +29,18 @@ class UserController extends Controller
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ]);
 
-        $user = User::create($validated);
+        $user = User::create([
+            ...$validated,
+            'role' => User::ROLE_CUSTOMER,
+        ]);
 
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect()->intended('/');
+        return redirect()->route('products.index');
     }
 
-    public function authenticate(Request $request)
+    public function authenticate(Request $request): RedirectResponse
     {
         $credentials = $request->validate([
             'email' => ['required', 'email'],
@@ -50,6 +55,19 @@ class UserController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended('/');
+        $user = User::query()->findOrFail(Auth::id());
+
+        return redirect()->route(
+            $user->isAdministrator() ? 'admin.users.index' : 'products.index',
+        );
+    }
+
+    public function logout(Request $request): RedirectResponse
+    {
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route('products.index');
     }
 }

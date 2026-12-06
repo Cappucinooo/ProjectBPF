@@ -5,7 +5,7 @@
 @section('content')
     <div class="card-body p-4 p-md-5">
         <div class="mb-4 text-center">
-            <h1 class="h4 mt-3 mb-1">Tambah User</h1>
+            <h1 class="h4 mt-3 mb-1">Daftar akun</h1>
         </div>
 
         @if ($errors->any())
@@ -60,7 +60,7 @@
                     autocomplete="new-password" minlength="8" required>
             </div>
 
-            <button type="submit" class="btn btn-primary w-100">Simpan User</button>
+            <button type="submit" class="btn btn-primary w-100">Buat akun</button>
         </form>
 
         <p class="text-center text-gray-500 mt-4 mb-0">
