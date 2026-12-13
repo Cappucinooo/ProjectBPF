@@ -8,7 +8,6 @@
     <title>Tahu YR - Menu Tahu</title>
     <link rel="icon" type="image/svg+xml" href="{{ asset('assets-admin/img/brand/dark.svg') }}">
     <link rel="stylesheet" href="{{ asset('assets-admin/css/volt.css') }}">
-    @include('tahu.partials.site-assets')
     <style>
         :root {
             --food-red: #a45b4e;
@@ -269,7 +268,7 @@
 
         .featured-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(min(100%, 245px), 280px));
+            grid-template-columns: repeat(4, minmax(0, 1fr));
             gap: 1rem;
         }
 
@@ -289,7 +288,12 @@
         }
 
         .menu-image {
-            aspect-ratio: 1.4;
+            display: block;
+            width: calc(100% - 1.5rem);
+            aspect-ratio: 1 / 1;
+            margin: .75rem;
+            border-radius: .75rem;
+            object-fit: cover;
         }
 
         .menu-card-body {
@@ -360,12 +364,6 @@
             text-decoration: none;
         }
 
-        .menu-image {
-            display: block;
-            width: 100%;
-            object-fit: cover;
-        }
-
         .menu-card-link:focus-visible {
             outline: 2px solid var(--food-red);
             outline-offset: -2px;
@@ -393,6 +391,12 @@
 
             .hero-copy {
                 min-height: 400px;
+            }
+
+            .featured-grid {
+                grid-template-columns: repeat(4, minmax(220px, 1fr));
+                overflow-x: auto;
+                padding-bottom: .75rem;
             }
         }
 
@@ -507,7 +511,6 @@
             }
 
             .featured-grid {
-                grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
                 gap: .75rem;
             }
         }
@@ -523,6 +526,7 @@
             }
         }
     </style>
+    @include('tahu.partials.site-assets')
 </head>
 
 <body>

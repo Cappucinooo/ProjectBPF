@@ -1,0 +1,391 @@
+:root {
+    --tyr-ink: #293740;
+    --tyr-muted: #687780;
+    --tyr-canvas: #f6f8f9;
+    --tyr-surface: #fff;
+    --tyr-line: #e2e8eb;
+    --tyr-gold: #e5b323;
+    --tyr-gold-hover: #d3a20f;
+    --tyr-gold-dark: #765800;
+    --tyr-gold-soft: #fff6d8;
+    --tyr-bluegray: #c8d5df;
+    --tyr-bluegray-dark: #667d8a;
+    --tyr-bluegray-soft: #eff3f6;
+    --food-red: var(--tyr-gold-dark);
+    --food-red-dark: #634900;
+    --food-cream: var(--tyr-canvas);
+    --food-ink: var(--tyr-ink);
+    --food-muted: var(--tyr-muted);
+    --food-line: var(--tyr-line);
+    --bs-primary: var(--tyr-gold);
+    --bs-primary-rgb: 229, 179, 35;
+    --bs-body-bg: var(--tyr-canvas);
+    --bs-body-color: var(--tyr-ink);
+    --bs-border-color: var(--tyr-line);
+    --bs-link-color: var(--tyr-gold-dark);
+    --bs-link-hover-color: #543f0c;
+}
+
+body {
+    background-color: var(--tyr-canvas);
+    color: var(--tyr-ink);
+    font-family: Inter, 'Instrument Sans', 'Segoe UI', sans-serif;
+}
+
+a {
+    color: var(--tyr-gold-dark);
+}
+
+a:hover {
+    color: #543f0c;
+}
+
+.btn,
+.admin-logout,
+.courier-logout,
+.tahu-header-action {
+    border-radius: .7rem;
+    font-weight: 600;
+    transition: background-color .18s ease, border-color .18s ease, color .18s ease, box-shadow .18s ease;
+}
+
+.btn-primary,
+.admin-main .btn-primary,
+.courier-card .btn-success,
+.admin-main .btn-success,
+.hero-button {
+    --bs-btn-color: var(--tyr-ink);
+    --bs-btn-bg: var(--tyr-gold);
+    --bs-btn-border-color: var(--tyr-gold);
+    --bs-btn-hover-color: var(--tyr-ink);
+    --bs-btn-hover-bg: var(--tyr-gold-hover);
+    --bs-btn-hover-border-color: var(--tyr-gold-hover);
+    --bs-btn-active-color: var(--tyr-ink);
+    --bs-btn-active-bg: var(--tyr-gold-hover);
+    --bs-btn-active-border-color: var(--tyr-gold-hover);
+    --bs-btn-focus-shadow-rgb: 229, 179, 35;
+    background-color: var(--tyr-gold);
+    border-color: var(--tyr-gold);
+    color: var(--tyr-ink);
+}
+
+.btn-primary:hover,
+.admin-main .btn-primary:hover,
+.courier-card .btn-success:hover,
+.admin-main .btn-success:hover,
+.hero-button:hover {
+    background-color: var(--tyr-gold-hover);
+    border-color: var(--tyr-gold-hover);
+    color: var(--tyr-ink);
+}
+
+.btn-outline-primary,
+.admin-main .btn-outline-primary {
+    --bs-btn-color: var(--tyr-gold-dark);
+    --bs-btn-border-color: #d8bd69;
+    --bs-btn-hover-color: var(--tyr-ink);
+    --bs-btn-hover-bg: var(--tyr-gold);
+    --bs-btn-hover-border-color: var(--tyr-gold);
+    --bs-btn-active-color: var(--tyr-ink);
+    --bs-btn-active-bg: var(--tyr-gold);
+    --bs-btn-active-border-color: var(--tyr-gold);
+}
+
+.tahu-header,
+.admin-header,
+.courier-header,
+.orders-header,
+.checkout-header,
+.profile-header,
+.order-header {
+    border-color: var(--tyr-line);
+    background: rgba(255, 255, 255, .97);
+    box-shadow: 0 .2rem .8rem rgba(41, 55, 64, .045);
+}
+
+.tahu-brand,
+.admin-brand,
+.courier-brand,
+.orders-brand,
+.checkout-brand,
+.profile-brand,
+.order-brand {
+    color: var(--tyr-ink);
+}
+
+.tahu-brand span,
+.admin-brand span,
+.courier-brand span,
+.brand-mark span,
+.orders-brand span,
+.checkout-brand span,
+.profile-brand span,
+.order-brand span {
+    color: var(--tyr-gold-dark);
+}
+
+.tahu-nav a,
+.tahu-mobile-menu-panel a,
+.admin-nav a,
+.orders-nav a,
+.profile-nav a {
+    color: var(--tyr-muted);
+}
+
+.tahu-nav a:hover,
+.tahu-mobile-menu-panel a:hover,
+.admin-nav a:hover,
+.admin-nav a.is-active,
+.orders-nav a:hover,
+.orders-nav a[aria-current="page"],
+.profile-nav a:hover {
+    color: var(--tyr-gold-dark);
+}
+
+.tahu-header-action,
+.admin-logout,
+.courier-logout,
+.header-action {
+    border-color: var(--tyr-line);
+    background: var(--tyr-surface);
+    color: var(--tyr-ink);
+}
+
+.tahu-header-action:hover,
+.admin-logout:hover,
+.courier-logout:hover,
+.header-action:hover {
+    border-color: #d8bd69;
+    background: var(--tyr-gold-soft);
+    color: var(--tyr-gold-dark);
+}
+
+.tahu-mobile-menu summary {
+    border-color: var(--tyr-line);
+    background: var(--tyr-surface);
+    color: var(--tyr-ink);
+}
+
+.tahu-mobile-menu-panel {
+    border-color: var(--tyr-line);
+    box-shadow: 0 .6rem 1.5rem rgba(41, 55, 64, .12);
+}
+
+.admin-main .pagination {
+    --bs-pagination-color: var(--tyr-gold-dark);
+    --bs-pagination-hover-color: #543f0c;
+    --bs-pagination-focus-color: #543f0c;
+    --bs-pagination-focus-box-shadow: 0 0 0 .2rem rgba(229, 179, 35, .2);
+    --bs-pagination-active-bg: var(--tyr-gold);
+    --bs-pagination-active-border-color: var(--tyr-gold);
+    --bs-pagination-border-color: var(--tyr-line);
+    --bs-pagination-active-color: var(--tyr-ink);
+}
+
+.card,
+.admin-page-card,
+.courier-card,
+.menu-card,
+.hero,
+.auth-card {
+    border-color: var(--tyr-line);
+    border-radius: 1rem;
+    background-color: var(--tyr-surface);
+    box-shadow: 0 .55rem 1.5rem rgba(41, 55, 64, .06);
+}
+
+.menu-card:hover {
+    border-color: #d8bd69;
+    box-shadow: 0 .7rem 1.8rem rgba(41, 55, 64, .1);
+}
+
+.admin-page-card .table,
+.orders-table {
+    --bs-table-color: var(--tyr-ink);
+    --bs-table-bg: transparent;
+    --bs-table-border-color: var(--tyr-line);
+}
+
+.admin-page-card .table > :not(caption) > * > *,
+.orders-table > :not(caption) > * > * {
+    border-color: var(--tyr-line);
+}
+
+.admin-page-card .table thead th,
+.orders-table thead th {
+    background-color: var(--tyr-bluegray-soft);
+    color: var(--tyr-ink) !important;
+}
+
+.admin-page-card .table tbody td,
+.orders-table tbody td {
+    color: var(--tyr-ink) !important;
+}
+
+.admin-page-card .table-hover > tbody > tr:hover > *,
+.orders-table.table-hover > tbody > tr:hover > * {
+    --bs-table-accent-bg: var(--tyr-bluegray-soft);
+    color: var(--tyr-ink);
+}
+
+.form-control,
+.form-select {
+    border-color: var(--tyr-line);
+    border-radius: .65rem;
+}
+
+.form-control:focus,
+.form-select:focus,
+.admin-main .form-control:focus,
+.admin-main .form-select:focus {
+    border-color: var(--tyr-gold);
+    box-shadow: 0 0 0 .2rem rgba(229, 179, 35, .2);
+}
+
+.form-check-input:checked {
+    border-color: var(--tyr-gold-dark);
+    background-color: var(--tyr-gold-dark);
+}
+
+.badge {
+    border-radius: 999px;
+    font-weight: 600;
+}
+
+.badge.text-bg-primary,
+.admin-main .badge.text-bg-primary,
+.orders-table .badge.text-bg-primary {
+    background-color: var(--tyr-bluegray) !important;
+    color: var(--tyr-ink) !important;
+}
+
+.badge.text-bg-warning,
+.orders-table .badge.text-bg-warning {
+    background-color: var(--tyr-gold-soft) !important;
+    color: var(--tyr-gold-dark) !important;
+}
+
+.admin-main .text-danger,
+.orders-eyebrow,
+.theme-eyebrow,
+main .text-uppercase.fw-bold.small.mb-2 {
+    color: var(--tyr-gold-dark) !important;
+}
+
+.courier-muted,
+.orders-description,
+.orders-count,
+.profile-description,
+.profile-help,
+.checkout-description,
+.checkout-help,
+.checkout-address-summary,
+.order-muted,
+.order-timeline-date {
+    color: var(--tyr-muted) !important;
+}
+
+.checkout-title,
+.checkout-section-title,
+.profile-heading,
+.profile-field-label,
+.order-title,
+.order-section-title,
+.checkout-label {
+    color: var(--tyr-ink);
+}
+
+.checkout-payment-option--disabled {
+    background: var(--tyr-bluegray-soft);
+    color: var(--tyr-muted);
+}
+
+.text-gray-500,
+.text-blue-500 {
+    color: var(--tyr-muted) !important;
+}
+
+.orders-nav a[aria-current="page"] {
+    color: var(--tyr-gold-dark);
+}
+
+.profile-photo-preview {
+    border: 1px solid #e6d69d;
+    background: var(--tyr-gold-soft);
+    color: var(--tyr-gold-dark);
+}
+
+.checkout-address-option,
+.checkout-payment-option {
+    border-color: var(--tyr-line);
+    border-radius: .8rem;
+}
+
+.checkout-address-option:has(input:checked),
+.checkout-payment-option:has(input:checked) {
+    border-color: var(--tyr-gold);
+    background: var(--tyr-gold-soft);
+}
+
+.order-timeline::before {
+    background: var(--tyr-bluegray);
+}
+
+.order-timeline-item::before {
+    border-color: var(--tyr-gold);
+}
+
+.auth-link,
+.auth-link:visited,
+.auth-link:hover,
+.auth-link:focus-visible,
+.auth-link:active {
+    color: var(--tyr-gold-dark);
+}
+
+.tahu-footer {
+    border-top: 1px solid var(--tyr-line);
+    background: var(--tyr-bluegray-soft);
+    color: var(--tyr-ink);
+}
+
+.tahu-footer-brand,
+.tahu-footer-heading {
+    color: var(--tyr-gold-dark);
+}
+
+.tahu-footer-about p,
+.tahu-footer-links a,
+.tahu-footer-links span,
+.tahu-footer-contact a,
+.tahu-footer-contact span,
+.tahu-footer-copyright {
+    color: var(--tyr-muted);
+}
+
+.tahu-footer-links a:hover,
+.tahu-footer-contact a:hover {
+    color: var(--tyr-gold-dark);
+}
+
+.tahu-footer-contact svg {
+    stroke: var(--tyr-gold-dark);
+}
+
+.tahu-footer-copyright {
+    border-color: var(--tyr-line);
+}
+
+.admin-footer {
+    border-color: var(--tyr-line);
+    background: var(--tyr-surface);
+    color: var(--tyr-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        transition-duration: .01ms !important;
+    }
+}

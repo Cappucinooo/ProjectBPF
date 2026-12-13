@@ -7,7 +7,6 @@
     <title>Pesanan Saya - Tahu YR</title>
     <link rel="icon" type="image/svg+xml" href="{{ asset('assets-admin/img/brand/dark.svg') }}">
     <link rel="stylesheet" href="{{ asset('assets-admin/css/volt.css') }}">
-    @include('tahu.partials.site-assets')
     <style>
         body {
             background: #f7f6f3;
@@ -100,6 +99,7 @@
             background-color: #e5e7eb !important;
         }
     </style>
+    @include('tahu.partials.site-assets')
 </head>
 
 <body>

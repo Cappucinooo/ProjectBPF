@@ -4,7 +4,7 @@
 
 @section('content')
     <div class="mb-4">
-        <p class="text-uppercase fw-bold small mb-2" style="color: #81463c;">Portal kurir</p>
+        <p class="text-uppercase fw-bold small mb-2 theme-eyebrow">Portal kurir</p>
         <h1 class="h2 fw-bolder mb-1">Pesanan pengantaran</h1>
         <p class="courier-muted mb-0">Terima atau tolak tugas, lalu kirim bukti setelah pesanan diantarkan.</p>
     </div>

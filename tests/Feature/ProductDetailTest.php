@@ -113,10 +113,11 @@ class ProductDetailTest extends TestCase
             ->assertSee('8 unit')
             ->assertSee('id="product-quantity"', false)
             ->assertSee('max="8"', false)
-            ->assertSeeInOrder(['Beli langsung', '+ Tambah ke keranjang', 'Chat'])
+            ->assertSee('Beli langsung')
+            ->assertDontSee('+ Tambah ke keranjang')
+            ->assertDontSee('Chat')
             ->assertDontSee('Favorite')
-            ->assertDontSee('Hubungi kami')
-            ->assertSee('disabled', false);
+            ->assertDontSee('Hubungi kami');
     }
 
     public function test_customer_navigation_hides_category_product_and_favorites_menus(): void

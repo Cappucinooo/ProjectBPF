@@ -8,7 +8,6 @@
     <title>{{ $product->name }} - Tahu YR</title>
     <link rel="icon" type="image/svg+xml" href="{{ asset('assets-admin/img/brand/dark.svg') }}">
     <link rel="stylesheet" href="{{ asset('assets-admin/css/volt.css') }}">
-    @include('tahu.partials.site-assets')
     <style>
         :root {
             --food-red: #a45b4e;
@@ -296,18 +295,8 @@
             text-decoration: none;
         }
 
-        .purchase-button-secondary {
-            border: 1px solid #d7c2ba;
-            background: #fff;
-            color: var(--food-red-dark);
-        }
-
         .purchase-button-primary:hover:not(:disabled) {
             background: #69372f;
-        }
-
-        .purchase-button-secondary:hover:not(:disabled) {
-            background: #f5efeb;
         }
 
         .purchase-button:disabled {
@@ -327,30 +316,6 @@
 
         .purchase-error {
             color: #b42318;
-        }
-
-        .purchase-links {
-            display: flex;
-            align-items: center;
-            gap: .8rem;
-            margin-top: .8rem;
-            border-top: 1px solid var(--food-line);
-            padding-top: .8rem;
-        }
-
-        .purchase-link {
-            display: inline-flex;
-            align-items: center;
-            gap: .55rem;
-            color: var(--food-ink);
-            font-size: .82rem;
-            font-weight: 600;
-        }
-
-        .purchase-link svg {
-            width: 18px;
-            height: 18px;
-            flex: 0 0 18px;
         }
 
         @media (max-width: 991.98px) {
@@ -437,6 +402,7 @@
             }
         }
     </style>
+    @include('tahu.partials.site-assets')
 </head>
 
 <body>
@@ -512,21 +478,8 @@
                                 Beli langsung
                             </a>
                         @endif
-                        <button class="purchase-button purchase-button-secondary" type="button" disabled>
-                            + Tambah ke keranjang
-                        </button>
                     </div>
                 </form>
-                <div class="purchase-links">
-                    <div class="purchase-link" aria-label="Chat">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-                            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"></path>
-                            <path d="M8 11h8M8 14h5"></path>
-                        </svg>
-                        <span>Chat</span>
-                    </div>
-                </div>
             </aside>
         </div>
     </main>

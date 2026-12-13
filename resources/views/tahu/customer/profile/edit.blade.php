@@ -7,7 +7,6 @@
     <title>Akun Saya - Tahu YR</title>
     <link rel="icon" type="image/svg+xml" href="{{ asset('assets-admin/img/brand/dark.svg') }}">
     <link rel="stylesheet" href="{{ asset('assets-admin/css/volt.css') }}">
-    @include('tahu.partials.site-assets')
     <style>
         body {
             min-height: 100vh;
@@ -94,6 +93,7 @@
             }
         }
     </style>
+    @include('tahu.partials.site-assets')
 </head>
 
 <body>

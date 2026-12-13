@@ -220,6 +220,7 @@
             }
         }
     </style>
+    <link rel="stylesheet" href="{{ asset('assets-admin/css/tahuyr-theme.css') }}">
 </head>
 
 <body>
