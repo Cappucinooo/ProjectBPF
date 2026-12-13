@@ -48,6 +48,8 @@
                             <td>
                                 @if ($user->isAdministrator())
                                     <span class="badge bg-danger">Admin</span>
+                                @elseif ($user->isCourier())
+                                    <span class="badge bg-info text-dark">Kurir</span>
                                 @else
                                     <span class="badge bg-gray-200 text-gray-700">Pelanggan</span>
                                 @endif

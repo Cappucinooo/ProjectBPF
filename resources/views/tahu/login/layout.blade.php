@@ -7,6 +7,7 @@
     <title>@yield('title') - Tahu</title>
     <link rel="icon" type="image/svg+xml" href="{{ asset('assets-admin/img/brand/dark.svg') }}">
     <link rel="stylesheet" href="{{ asset('assets-admin/css/volt.css') }}">
+    @include('tahu.partials.site-assets')
     <style>
         body {
             min-height: 100vh;
@@ -48,7 +49,9 @@
 </head>
 
 <body>
-    <main class="min-vh-100 d-flex align-items-center py-5">
+    @include('tahu.partials.site-header')
+
+    <main class="d-flex flex-grow-1 align-items-center py-5">
         <div class="container">
             <div class="row justify-content-center align-items-center g-5">
                 <section class="col-lg-6 d-none d-lg-block">
@@ -68,6 +71,8 @@
             </div>
         </div>
     </main>
+
+    @include('tahu.partials.site-footer')
 
     <script src="{{ asset('assets-admin/vendor/bootstrap/dist/js/bootstrap.bundle.min.js') }}"></script>
 </body>

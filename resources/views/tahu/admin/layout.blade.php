@@ -171,6 +171,10 @@
             color: var(--food-red-dark) !important;
         }
 
+        .admin-main .transaction-status-badge {
+            color: #292a27 !important;
+        }
+
         .admin-main .form-control:focus,
         .admin-main .form-select:focus {
             border-color: #c49b90;
@@ -227,6 +231,8 @@
                     href="{{ route('admin.products.index') }}">Kelola produk</a>
                 <a class="{{ request()->routeIs('admin.users.*') ? 'is-active' : '' }}"
                     href="{{ route('admin.users.index') }}">Kelola user</a>
+                <a class="{{ request()->routeIs('admin.transactions.*') ? 'is-active' : '' }}"
+                    href="{{ route('admin.transactions.index') }}">Transaksi</a>
                 <a href="{{ route('products.index') }}">Lihat website</a>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf

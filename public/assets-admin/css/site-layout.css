@@ -1,0 +1,268 @@
+body {
+    display: flex;
+    min-height: 100vh;
+    flex-direction: column;
+}
+
+body > main {
+    flex: 1 0 auto;
+}
+
+.tahu-header {
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+    border-bottom: 1px solid #e8e6e1;
+    background: rgba(255, 255, 255, .97);
+    color: #292a27;
+    box-shadow: 0 .2rem .8rem rgba(41, 42, 39, .04);
+}
+
+.tahu-header-inner {
+    display: flex;
+    min-height: 68px;
+    align-items: center;
+    gap: 1.5rem;
+}
+
+.tahu-brand {
+    flex: 0 0 auto;
+    color: #292a27;
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: -.04em;
+    text-decoration: none;
+}
+
+.tahu-brand span {
+    color: #a45b4e;
+}
+
+.tahu-nav {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    margin-left: auto;
+}
+
+.tahu-nav a,
+.tahu-mobile-menu-panel a {
+    color: #555950;
+    font-size: .9rem;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.tahu-nav a:hover,
+.tahu-mobile-menu-panel a:hover {
+    color: #81463c;
+}
+
+.tahu-header-actions {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+}
+
+.tahu-header-actions form {
+    margin: 0;
+}
+
+.tahu-header-action {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid #e8e6e1;
+    border-radius: 999px;
+    background: #fff;
+    color: #292a27;
+    padding: .45rem .8rem;
+    font: inherit;
+    font-size: .82rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.tahu-header-action:hover {
+    border-color: #d7c2ba;
+    background: #f5efeb;
+    color: #81463c;
+}
+
+.tahu-mobile-menu {
+    display: none;
+    position: relative;
+    margin-left: auto;
+}
+
+.tahu-mobile-menu summary {
+    display: grid;
+    width: 40px;
+    height: 40px;
+    place-items: center;
+    border: 1px solid #e8e6e1;
+    border-radius: .5rem;
+    cursor: pointer;
+    list-style: none;
+}
+
+.tahu-mobile-menu summary::-webkit-details-marker {
+    display: none;
+}
+
+.tahu-mobile-menu summary svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-width: 1.8;
+}
+
+.tahu-mobile-menu-panel {
+    position: absolute;
+    top: calc(100% + .6rem);
+    right: 0;
+    display: grid;
+    min-width: 210px;
+    gap: .8rem;
+    border: 1px solid #e8e6e1;
+    border-radius: .75rem;
+    background: #fff;
+    padding: 1rem;
+    box-shadow: 0 .6rem 1.5rem rgba(41, 42, 39, .12);
+}
+
+.tahu-mobile-menu-panel form {
+    margin: 0;
+}
+
+.tahu-mobile-menu-panel button {
+    border: 0;
+    background: transparent;
+    color: #555950;
+    padding: 0;
+    font: inherit;
+    font-size: .9rem;
+    text-align: left;
+    cursor: pointer;
+}
+
+.tahu-footer {
+    margin-top: 3rem;
+    background: #8f7200;
+    color: #fff5cf;
+}
+
+.tahu-footer-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(120px, .75fr) minmax(150px, .85fr) minmax(230px, 1.35fr);
+    gap: clamp(1.5rem, 4vw, 4rem);
+    padding-top: 3rem;
+    padding-bottom: 2.5rem;
+}
+
+.tahu-footer-brand {
+    margin: 0 0 1rem;
+    color: #fffaf0;
+    font-size: 1.65rem;
+    font-weight: 700;
+}
+
+.tahu-footer-about p {
+    max-width: 28rem;
+    margin: 0;
+    color: #fff0bd;
+    line-height: 1.75;
+}
+
+.tahu-footer-heading {
+    margin: 0 0 1rem;
+    color: #fffaf0;
+    font-size: 1.2rem;
+    font-weight: 700;
+}
+
+.tahu-footer-links {
+    display: grid;
+    justify-items: start;
+    gap: .75rem;
+}
+
+.tahu-footer-links a,
+.tahu-footer-links span,
+.tahu-footer-contact a,
+.tahu-footer-contact span {
+    color: #fff0bd;
+    line-height: 1.6;
+    text-decoration: none;
+}
+
+.tahu-footer-links a:hover,
+.tahu-footer-contact a:hover {
+    color: #fff;
+    text-decoration: underline;
+}
+
+.tahu-footer-contact {
+    display: grid;
+    gap: .9rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.tahu-footer-contact li {
+    display: flex;
+    align-items: flex-start;
+    gap: .7rem;
+}
+
+.tahu-footer-contact svg {
+    width: 20px;
+    height: 20px;
+    flex: 0 0 20px;
+    margin-top: .15rem;
+    fill: none;
+    stroke: #fff0bd;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.7;
+}
+
+.tahu-footer-copyright {
+    border-top: 1px solid rgba(255, 245, 207, .35);
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+    color: #fff0bd;
+    font-size: .82rem;
+}
+
+@media (max-width: 991.98px) {
+    .tahu-footer-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 767.98px) {
+    .tahu-header-inner {
+        min-height: 62px;
+    }
+
+    .tahu-nav,
+    .tahu-header-actions {
+        display: none;
+    }
+
+    .tahu-mobile-menu {
+        display: block;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .tahu-footer-grid {
+        grid-template-columns: 1fr;
+        gap: 1.75rem;
+        padding-top: 2rem;
+    }
+}

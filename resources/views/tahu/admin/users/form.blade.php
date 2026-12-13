@@ -43,6 +43,10 @@
                     @selected(old('role', $user->role) === \App\Models\User::ROLE_ADMINISTRATOR)>
                     Admin
                 </option>
+                <option value="{{ \App\Models\User::ROLE_COURIER }}"
+                    @selected(old('role', $user->role) === \App\Models\User::ROLE_COURIER)>
+                    Kurir
+                </option>
             </select>
             @error('role')
                 <div class="invalid-feedback">{{ $message }}</div>

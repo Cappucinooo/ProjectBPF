@@ -8,6 +8,7 @@
     <title>{{ $product->name }} - Tahu YR</title>
     <link rel="icon" type="image/svg+xml" href="{{ asset('assets-admin/img/brand/dark.svg') }}">
     <link rel="stylesheet" href="{{ asset('assets-admin/css/volt.css') }}">
+    @include('tahu.partials.site-assets')
     <style>
         :root {
             --food-red: #a45b4e;
@@ -291,6 +292,8 @@
         .purchase-button-primary {
             background: var(--food-red-dark);
             color: #fff;
+            text-align: center;
+            text-decoration: none;
         }
 
         .purchase-button-secondary {
@@ -310,6 +313,20 @@
         .purchase-button:disabled {
             cursor: not-allowed;
             opacity: .55;
+        }
+
+        .purchase-feedback,
+        .purchase-error {
+            margin: .55rem 0 0;
+            font-size: .78rem;
+        }
+
+        .purchase-feedback {
+            color: #25643a;
+        }
+
+        .purchase-error {
+            color: #b42318;
         }
 
         .purchase-links {
@@ -334,28 +351,6 @@
             width: 18px;
             height: 18px;
             flex: 0 0 18px;
-        }
-
-        .purchase-favorite {
-            border: 0;
-            border-left: 1px solid var(--food-line);
-            background: transparent;
-            padding: 0 0 0 1rem;
-            cursor: pointer;
-        }
-
-        .purchase-favorite:hover,
-        .purchase-favorite[aria-pressed="true"] {
-            color: var(--food-red-dark);
-        }
-
-        .purchase-favorite[aria-pressed="true"] svg {
-            fill: rgba(129, 70, 60, .12);
-        }
-
-        .purchase-favorite:focus-visible {
-            outline: 2px solid var(--food-red);
-            outline-offset: 3px;
         }
 
         @media (max-width: 991.98px) {
@@ -445,57 +440,7 @@
 </head>
 
 <body>
-    <header class="site-header">
-        <div class="container d-flex align-items-center justify-content-between">
-            <a class="brand-mark" href="{{ route('products.index') }}">Tahu <span>YR</span></a>
-
-            <nav class="main-nav" aria-label="Navigasi utama">
-                <a href="{{ route('products.index') }}">Beranda</a>
-                <a href="{{ route('products.index') }}#kategori">Kategori</a>
-                <a href="{{ route('products.index') }}#menu-unggulan">Produk</a>
-                @if (! auth()->user()?->isAdministrator())
-                    <a href="{{ route('favorites.index') }}">Favorite</a>
-                @endif
-            </nav>
-
-            <div class="d-flex align-items-center gap-2">
-                @auth
-                    @if (auth()->user()->isAdministrator())
-                        <a class="header-action" href="{{ route('admin.users.index') }}">Panel admin</a>
-                    @endif
-                    <form class="mb-0" method="POST" action="{{ route('logout') }}">
-                        @csrf
-                        <button class="header-action" type="submit">Keluar</button>
-                    </form>
-                @else
-                    <a class="header-action" href="{{ route('login.index') }}">Masuk akun</a>
-                @endauth
-            </div>
-
-            <details class="mobile-nav">
-                <summary aria-label="Buka navigasi">☰</summary>
-                <nav class="mobile-nav-links" aria-label="Navigasi seluler">
-                    <a href="{{ route('products.index') }}">Beranda</a>
-                    <a href="{{ route('products.index') }}#kategori">Kategori</a>
-                    <a href="{{ route('products.index') }}#menu-unggulan">Produk</a>
-                    @if (! auth()->user()?->isAdministrator())
-                        <a href="{{ route('favorites.index') }}">Favorite</a>
-                    @endif
-                    @auth
-                        @if (auth()->user()->isAdministrator())
-                            <a href="{{ route('admin.users.index') }}">Panel admin</a>
-                        @endif
-                        <form method="POST" action="{{ route('logout') }}">
-                            @csrf
-                            <button class="mobile-nav-action" type="submit">Keluar</button>
-                        </form>
-                    @else
-                        <a href="{{ route('login.index') }}">Masuk akun</a>
-                    @endauth
-                </nav>
-            </details>
-        </div>
-    </header>
+    @include('tahu.partials.site-header')
 
     <main class="container">
         <nav class="breadcrumb-nav" aria-label="Breadcrumb">
@@ -538,24 +483,40 @@
                     <span class="purchase-product-name">{{ $product->name }}</span>
                 </div>
 
-                <label class="quantity-label" for="product-quantity">Jumlah tahu</label>
-                <div class="quantity-control">
-                    <button type="button" data-quantity-step="-1" aria-label="Kurangi jumlah"
-                        @disabled($product->stock < 1)>−</button>
-                    <input id="product-quantity" name="quantity" type="number" min="1" max="{{ $product->stock }}"
-                        step="1" value="1" inputmode="numeric" @disabled($product->stock < 1)>
-                    <button type="button" data-quantity-step="1" aria-label="Tambah jumlah"
-                        @disabled($product->stock < 1)>+</button>
-                </div>
+                <form method="GET" action="{{ route('transactions.checkout', $product) }}">
+                    <label class="quantity-label" for="product-quantity">Jumlah tahu</label>
+                    <div class="quantity-control">
+                        <button type="button" data-quantity-step="-1" aria-label="Kurangi jumlah"
+                            @disabled($product->stock < 1)>−</button>
+                        <input id="product-quantity" name="quantity" type="number" min="1" max="{{ $product->stock }}"
+                            step="1" value="{{ old('quantity', 1) }}" inputmode="numeric" @disabled($product->stock < 1)>
+                        <button type="button" data-quantity-step="1" aria-label="Tambah jumlah"
+                            @disabled($product->stock < 1)>+</button>
+                    </div>
 
-                <div class="purchase-actions">
-                    <button class="purchase-button purchase-button-primary" type="button" disabled>
-                        Beli langsung
-                    </button>
-                    <button class="purchase-button purchase-button-secondary" type="button" disabled>
-                        + Tambah ke keranjang
-                    </button>
-                </div>
+                    @error('quantity')
+                        <p class="purchase-error" role="alert">{{ $message }}</p>
+                    @enderror
+                    @if (session('status'))
+                        <p class="purchase-feedback" role="status">{{ session('status') }}</p>
+                    @endif
+
+                    <div class="purchase-actions">
+                        @if ($canPurchase)
+                            <button class="purchase-button purchase-button-primary" type="submit"
+                                @disabled($product->stock < 1)>
+                                Beli langsung
+                            </button>
+                        @elseif (auth()->guest() && $product->stock > 0)
+                            <a class="purchase-button purchase-button-primary" href="{{ route('login.index') }}">
+                                Beli langsung
+                            </a>
+                        @endif
+                        <button class="purchase-button purchase-button-secondary" type="button" disabled>
+                            + Tambah ke keranjang
+                        </button>
+                    </div>
+                </form>
                 <div class="purchase-links">
                     <div class="purchase-link" aria-label="Chat">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
@@ -565,18 +526,12 @@
                         </svg>
                         <span>Chat</span>
                     </div>
-                    <button class="purchase-link purchase-favorite" type="button" data-favorite-toggle
-                        data-product-id="{{ $product->getKey() }}" aria-label="Favorite" aria-pressed="false">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-                            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8z"></path>
-                        </svg>
-                        <span>Favorite</span>
-                    </button>
                 </div>
             </aside>
         </div>
     </main>
+
+    @include('tahu.partials.site-footer')
 
     <script>
         const quantityInput = document.querySelector('#product-quantity');
@@ -601,25 +556,6 @@
             );
         });
 
-        const favoriteButton = document.querySelector('[data-favorite-toggle]');
-        const favoriteStorageKey = 'tahu-yr-favorites';
-        const favoriteProductId = favoriteButton.dataset.productId;
-        const favoriteIds = JSON.parse(localStorage.getItem(favoriteStorageKey) || '[]');
-        const savedFavoriteIds = Array.isArray(favoriteIds) ? favoriteIds.map(String) : [];
-
-        favoriteButton.setAttribute('aria-pressed', String(savedFavoriteIds.includes(favoriteProductId)));
-
-        favoriteButton.addEventListener('click', () => {
-            const isFavorite = favoriteButton.getAttribute('aria-pressed') === 'true';
-            const updatedFavoriteIds = JSON.parse(localStorage.getItem(favoriteStorageKey) || '[]');
-            const currentFavoriteIds = Array.isArray(updatedFavoriteIds) ? updatedFavoriteIds.map(String) : [];
-            const nextFavoriteIds = isFavorite
-                ? currentFavoriteIds.filter((id) => id !== favoriteProductId)
-                : [...new Set([...currentFavoriteIds, favoriteProductId])];
-
-            localStorage.setItem(favoriteStorageKey, JSON.stringify(nextFavoriteIds));
-            favoriteButton.setAttribute('aria-pressed', String(!isFavorite));
-        });
     </script>
 </body>
 

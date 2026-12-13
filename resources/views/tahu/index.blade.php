@@ -8,6 +8,7 @@
     <title>Tahu YR - Menu Tahu</title>
     <link rel="icon" type="image/svg+xml" href="{{ asset('assets-admin/img/brand/dark.svg') }}">
     <link rel="stylesheet" href="{{ asset('assets-admin/css/volt.css') }}">
+    @include('tahu.partials.site-assets')
     <style>
         :root {
             --food-red: #a45b4e;
@@ -222,56 +223,6 @@
             margin: .25rem 0 0;
             color: var(--food-muted);
             font-size: .875rem;
-        }
-
-        .category-list {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 250px));
-            gap: .75rem;
-        }
-
-        .category-button {
-            display: flex;
-            min-height: 62px;
-            align-items: center;
-            gap: .7rem;
-            border: 1px solid var(--food-line);
-            border-radius: .7rem;
-            background: #fff;
-            padding: .65rem .8rem;
-            text-align: left;
-            transition: border-color .2s ease, background-color .2s ease;
-        }
-
-        .category-button:hover,
-        .category-button[aria-pressed="true"] {
-            border-color: #d8c3bb;
-            background: #fbf8f6;
-        }
-
-        .category-symbol {
-            display: grid;
-            width: 34px;
-            height: 34px;
-            flex: 0 0 34px;
-            place-items: center;
-            border-radius: 50%;
-            background: #f5efeb;
-            color: var(--food-red);
-            font-size: .85rem;
-            font-weight: 700;
-        }
-
-        .category-name {
-            display: block;
-            font-size: .875rem;
-            font-weight: 600;
-        }
-
-        .category-count {
-            display: block;
-            color: var(--food-muted);
-            font-size: .7rem;
         }
 
         .featured-grid {
@@ -500,57 +451,7 @@
 </head>
 
 <body>
-    <header class="site-header">
-        <div class="container d-flex align-items-center justify-content-between">
-            <a class="brand-mark" href="{{ url('/') }}">Tahu <span>YR</span></a>
-
-            <nav class="main-nav" aria-label="Navigasi utama">
-                <a href="{{ url('/') }}">Beranda</a>
-                <a href="#kategori">Kategori</a>
-                <a href="#menu-unggulan">Produk</a>
-                @if (! auth()->user()?->isAdministrator())
-                    <a href="{{ route('favorites.index') }}">Favorite</a>
-                @endif
-            </nav>
-
-            <div class="d-flex align-items-center gap-2">
-                @auth
-                    @if (auth()->user()->isAdministrator())
-                        <a class="header-action" href="{{ route('admin.users.index') }}">Panel admin</a>
-                    @endif
-                    <form class="mb-0" method="POST" action="{{ route('logout') }}">
-                        @csrf
-                        <button class="header-action" type="submit">Keluar</button>
-                    </form>
-                @else
-                    <a class="header-action" href="{{ route('login.index') }}">Masuk akun</a>
-                @endauth
-            </div>
-
-            <details class="mobile-nav">
-                <summary aria-label="Buka navigasi">☰</summary>
-                <nav class="mobile-nav-links" aria-label="Navigasi seluler">
-                    <a href="{{ url('/') }}">Beranda</a>
-                    <a href="#kategori">Kategori</a>
-                    <a href="#menu-unggulan">Produk</a>
-                    @if (! auth()->user()?->isAdministrator())
-                        <a href="{{ route('favorites.index') }}">Favorite</a>
-                    @endif
-                    @auth
-                        @if (auth()->user()->isAdministrator())
-                            <a href="{{ route('admin.users.index') }}">Panel admin</a>
-                        @endif
-                        <form method="POST" action="{{ route('logout') }}">
-                            @csrf
-                            <button class="mobile-nav-action" type="submit">Keluar</button>
-                        </form>
-                    @else
-                        <a href="{{ route('login.index') }}">Masuk akun</a>
-                    @endauth
-                </nav>
-            </details>
-        </div>
-    </header>
+    @include('tahu.partials.site-header')
 
     <main>
         <section class="container py-4 py-lg-5" aria-labelledby="hero-title">
@@ -571,40 +472,19 @@
             </div>
         </section>
 
-        <section id="kategori" class="container pt-3 pb-4" aria-labelledby="category-title">
-            <div class="section-heading">
-                <h2 id="category-title">Jelajahi kategori</h2>
-                <p>Jelajahi produk yang tersedia dari Tahu YR.</p>
-            </div>
-            <div class="category-list" role="group" aria-label="Filter menu berdasarkan kategori">
-                @foreach ($categories as $category)
-                    <button class="category-button" type="button"
-                        data-filter="{{ strtolower($category['name']) }}"
-                        aria-pressed="{{ $loop->first ? 'true' : 'false' }}">
-                        <span class="category-symbol" aria-hidden="true">{{ substr($category['name'], 0, 1) }}</span>
-                        <span>
-                            <span class="category-name">{{ $category['name'] }}</span>
-                            <span class="category-count">{{ $category['count'] }}</span>
-                        </span>
-                    </button>
-                @endforeach
-            </div>
-        </section>
-
         <section id="menu-unggulan" class="container pt-3 pb-5" aria-labelledby="featured-title">
-            <div class="section-heading d-flex flex-wrap align-items-end justify-content-between gap-3">
+            <div class="section-heading">
                 <div>
                     <h2 id="featured-title">Produk TahuYR </h2>
                     <p>Pilih produk sesuai kebutuhan Anda.</p>
                 </div>
-                <a class="menu-link" href="#kategori">Jelajahi produk <span aria-hidden="true">→</span></a>
             </div>
 
             <div class="featured-grid">
                 @forelse ($products as $item)
-                    <article class="menu-card" data-category="semua">
+                    <article class="menu-card">
                         <a class="menu-card-link" href="{{ route('products.show', $item) }}">
-                            <img class="menu-image" src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($item->image_path) }}"
+                            <img class="menu-image" src="{{ asset('storage/'.$item->image_path) }}"
                                 alt="{{ $item->name }}" loading="lazy">
                             <div class="menu-card-body">
                                 <span class="menu-tag">{{ $item->stock > 0 ? 'Stok tersedia' : 'Stok habis' }}</span>
@@ -627,48 +507,8 @@
         </section>
     </main>
 
-    <footer id="kontak" class="site-footer mt-4">
-        <div class="container py-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
-            <div>
-                <a class="brand-mark" href="{{ url('/') }}">Tahu <span>YR</span></a>
-                <p class="mb-0 mt-2 small">Tahu segar dengan rasa yang istimewa.</p>
-            </div>
-            <nav class="d-flex flex-wrap gap-3 small" aria-label="Navigasi footer">
-                <a href="#kategori">Kategori</a>
-                <a href="#menu-unggulan">Produk</a>
-                @if (! auth()->user()?->isAdministrator())
-                    <a href="{{ route('favorites.index') }}">Favorite</a>
-                @endif
-                <a href="{{ route('login.index') }}">Masuk akun</a>
-            </nav>
-            <small class="w-100 pt-3 border-top border-secondary">© {{ date('Y') }} Tahu YR</small>
-        </div>
-    </footer>
+    @include('tahu.partials.site-footer')
 
-    <script>
-        const categoryButtons = document.querySelectorAll('.category-button');
-        const menuCards = document.querySelectorAll('.menu-card');
-
-        categoryButtons.forEach((button) => {
-            button.addEventListener('click', () => {
-                const selectedCategory = button.dataset.filter;
-
-                categoryButtons.forEach((categoryButton) => {
-                    categoryButton.setAttribute(
-                        'aria-pressed',
-                        String(categoryButton === button)
-                    );
-                });
-
-                menuCards.forEach((card) => {
-                    const isVisible = selectedCategory === 'semua'
-                        || card.dataset.category === selectedCategory;
-
-                    card.hidden = !isVisible;
-                });
-            });
-        });
-    </script>
 </body>
 
 </html>

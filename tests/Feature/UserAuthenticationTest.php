@@ -62,13 +62,15 @@ class UserAuthenticationTest extends TestCase
             ->assertSee(route('logout'), false)
             ->assertDontSee(route('admin.users.index'), false)
             ->assertDontSee(route('admin.products.create'), false)
-            ->assertSee(route('favorites.index'), false);
+            ->assertSee(route('transactions.mine'), false)
+            ->assertSee(route('profile.edit'), false);
 
         $this->actingAs($administrator)
             ->get(route('products.index'))
             ->assertSee(route('admin.users.index'), false)
             ->assertDontSee(route('admin.products.create'), false)
-            ->assertDontSee(route('favorites.index'), false)
+            ->assertDontSee(route('transactions.mine'), false)
+            ->assertDontSee(route('profile.edit'), false)
             ->assertSee(route('logout'), false);
     }
 
@@ -105,6 +107,24 @@ class UserAuthenticationTest extends TestCase
 
         $response->assertRedirect(route('admin.users.index'));
         $this->assertAuthenticatedAs($administrator);
+    }
+
+    public function test_courier_login_redirects_to_the_delivery_portal(): void
+    {
+        $courier = User::factory()->create([
+            'email' => 'courier@example.com',
+            'password' => 'password123',
+            'role' => User::ROLE_COURIER,
+        ]);
+
+        $response = $this->post(route('login.authenticate'), [
+            'email' => 'courier@example.com',
+            'password' => 'password123',
+        ]);
+
+        $response->assertRedirect(route('courier.deliveries.index'));
+        $this->assertAuthenticatedAs($courier);
+        $this->get(route('courier.deliveries.index'))->assertOk();
     }
 
     public function test_user_can_log_out_and_invalidate_their_session(): void

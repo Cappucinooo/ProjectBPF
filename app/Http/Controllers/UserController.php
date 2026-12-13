@@ -57,9 +57,13 @@ class UserController extends Controller
 
         $user = User::query()->findOrFail(Auth::id());
 
-        return redirect()->route(
-            $user->isAdministrator() ? 'admin.users.index' : 'products.index',
-        );
+        $destination = match ($user->role) {
+            User::ROLE_ADMINISTRATOR => 'admin.users.index',
+            User::ROLE_COURIER => 'courier.deliveries.index',
+            default => 'products.index',
+        };
+
+        return redirect()->route($destination);
     }
 
     public function logout(Request $request): RedirectResponse

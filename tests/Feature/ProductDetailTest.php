@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Product;
+use App\Models\Transaction;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -40,22 +41,9 @@ class ProductDetailTest extends TestCase
             ->assertDontSee('Tahu Kuning Segar');
     }
 
-    public function test_favorites_page_lists_database_products_and_an_empty_state(): void
+    public function test_favorites_page_is_removed(): void
     {
-        $product = Product::factory()->create([
-            'name' => 'Tahu Favorit',
-            'price' => 15000,
-        ]);
-
-        $response = $this->get(route('favorites.index'));
-
-        $response->assertOk()
-            ->assertSee('Favorite Saya')
-            ->assertSee('Belum ada produk favorit')
-            ->assertSee('Jelajahi produk')
-            ->assertSee('Tahu Favorit')
-            ->assertSee((string) $product->id)
-            ->assertSee('tahu-yr-favorites');
+        $this->get('/favorite')->assertNotFound();
     }
 
     public function test_product_detail_shows_database_price_stock_and_quantity_selector(): void
@@ -74,13 +62,118 @@ class ProductDetailTest extends TestCase
             ->assertSee('8 unit')
             ->assertSee('id="product-quantity"', false)
             ->assertSee('max="8"', false)
-            ->assertSeeInOrder(['Beli langsung', '+ Tambah ke keranjang', 'Chat', 'Favorite'])
-            ->assertSee('aria-pressed="false"', false)
+            ->assertSeeInOrder(['Beli langsung', '+ Tambah ke keranjang', 'Chat'])
+            ->assertDontSee('Favorite')
             ->assertDontSee('Hubungi kami')
             ->assertSee('disabled', false);
     }
 
-    public function test_administrator_navigation_links_to_product_creation_without_favorites_menu(): void
+    public function test_customer_navigation_hides_category_product_and_favorites_menus(): void
+    {
+        $customer = User::factory()->create([
+            'role' => User::ROLE_CUSTOMER,
+        ]);
+        $product = Product::factory()->create();
+
+        $this->actingAs($customer)
+            ->get(route('products.index'))
+            ->assertSee('Beranda')
+            ->assertSee('Produk TahuYR')
+            ->assertDontSee('Jelajahi kategori')
+            ->assertDontSee('Jelajahi produk')
+            ->assertDontSee('Favorite')
+            ->assertDontSee('Kategori</a>', false);
+
+        $this->get(route('products.show', $product))
+            ->assertDontSee('Favorite')
+            ->assertDontSee('Kategori</a>', false);
+    }
+
+    public function test_shared_footer_uses_tahuyr_details_and_four_database_products(): void
+    {
+        $administrator = User::factory()->create([
+            'role' => User::ROLE_ADMINISTRATOR,
+        ]);
+        $products = collect(['Tahu Kuning', 'Tahu Putih', 'Susu Kedelai', 'Ampas Tahu'])
+            ->map(fn (string $name): Product => Product::factory()->create(['name' => $name]));
+        Product::factory()->create(['name' => 'Produk Tambahan']);
+
+        $response = $this->actingAs($administrator)->get(route('products.index'));
+        $response->assertOk()
+            ->assertDontSee(route('login.index'), false)
+            ->assertDontSee('Nadhira Napoleon');
+
+        $content = $response->getContent();
+        $footerStart = strpos($content, '<footer class="tahu-footer">');
+        $this->assertNotFalse($footerStart);
+        $footerEnd = strpos($content, '</footer>', $footerStart);
+        $this->assertNotFalse($footerEnd);
+        $footer = substr($content, $footerStart, $footerEnd - $footerStart);
+
+        $this->assertStringContainsString('TahuYR menghadirkan tahu segar dan berkualitas', $footer);
+        $this->assertStringContainsString('Jl. Anak Bangsa, Kelurahan Sialang Sakti, Tenayan Raya, Kota Pekanbaru, Riau 28131', $footer);
+        $this->assertStringContainsString('085364064019', $footer);
+        $this->assertStringContainsString('tahuYR@gmail.com', $footer);
+        $this->assertStringContainsString('Setiap hari, 06:00 - 17:00', $footer);
+        $this->assertStringNotContainsString('Masuk akun', $footer);
+        $this->assertStringNotContainsString('Favorite', $footer);
+        $this->assertStringNotContainsString('Produk Tambahan', $footer);
+
+        foreach ($products as $product) {
+            $this->assertStringContainsString(
+                '<a href="'.route('products.show', $product).'">'.$product->name.'</a>',
+                $footer,
+            );
+        }
+
+        $footerMenuStart = strpos($footer, '<nav class="tahu-footer-links" aria-label="Menu footer">');
+        $this->assertNotFalse($footerMenuStart);
+        $footerMenuEnd = strpos($footer, '</nav>', $footerMenuStart);
+        $this->assertNotFalse($footerMenuEnd);
+        $footerMenu = substr($footer, $footerMenuStart, $footerMenuEnd - $footerMenuStart);
+        $this->assertStringContainsString('Beranda', $footerMenu);
+        $this->assertStringContainsString('Produk', $footerMenu);
+        $this->assertStringContainsString(
+            '<a href="'.route('products.index').'">Beranda</a>',
+            $footerMenu,
+        );
+        $this->assertStringContainsString(
+            '<a href="'.route('products.index').'#menu-unggulan">Produk</a>',
+            $footerMenu,
+        );
+        $this->assertSame(2, substr_count($footerMenu, '<a '));
+    }
+
+    public function test_shared_header_and_footer_render_on_public_and_customer_pages(): void
+    {
+        $customer = User::factory()->create([
+            'role' => User::ROLE_CUSTOMER,
+        ]);
+        $product = Product::factory()->create();
+        $transaction = Transaction::factory()->for($customer)->for($product)->create();
+
+        foreach ([
+            route('products.index'),
+            route('products.show', $product),
+            route('login.index'),
+            route('login.create'),
+        ] as $url) {
+            $this->assertSharedSiteLayout($url);
+        }
+
+        $this->actingAs($customer);
+
+        foreach ([
+            route('transactions.checkout', [$product, 'quantity' => 1]),
+            route('transactions.mine'),
+            route('transactions.show', $transaction),
+            route('profile.edit'),
+        ] as $url) {
+            $this->assertSharedSiteLayout($url);
+        }
+    }
+
+    public function test_administrator_navigation_does_not_expose_product_creation(): void
     {
         $administrator = User::factory()->create([
             'role' => User::ROLE_ADMINISTRATOR,
@@ -89,16 +182,10 @@ class ProductDetailTest extends TestCase
 
         $this->actingAs($administrator)
             ->get(route('products.index'))
-            ->assertDontSee(route('admin.products.create'), false)
-            ->assertDontSee(route('favorites.index'), false);
+            ->assertDontSee(route('admin.products.create'), false);
 
         $this->get(route('products.show', $product))
-            ->assertDontSee(route('admin.products.create'), false)
-            ->assertDontSee(route('favorites.index'), false);
-
-        $this->get(route('favorites.index'))
-            ->assertDontSee(route('admin.products.create'), false)
-            ->assertDontSee(route('favorites.index'), false);
+            ->assertDontSee(route('admin.products.create'), false);
     }
 
     public function test_quantity_input_is_disabled_when_product_has_no_stock(): void
@@ -120,5 +207,13 @@ class ProductDetailTest extends TestCase
         $response = $this->get(route('products.show', 999999));
 
         $response->assertNotFound();
+    }
+
+    private function assertSharedSiteLayout(string $url): void
+    {
+        $this->get($url)
+            ->assertOk()
+            ->assertSee('class="tahu-header"', false)
+            ->assertSee('class="tahu-footer"', false);
     }
 }

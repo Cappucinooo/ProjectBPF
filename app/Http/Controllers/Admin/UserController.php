@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\DeliveryAssignment;
 use App\Models\User;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -34,7 +35,11 @@ class UserController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'username' => ['required', 'string', 'max:255', 'unique:user,username'],
             'email' => ['required', 'email', 'max:255', 'unique:user,email'],
-            'role' => ['required', Rule::in([User::ROLE_ADMINISTRATOR, User::ROLE_CUSTOMER])],
+            'role' => ['required', Rule::in([
+                User::ROLE_ADMINISTRATOR,
+                User::ROLE_CUSTOMER,
+                User::ROLE_COURIER,
+            ])],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ]);
 
@@ -58,13 +63,27 @@ class UserController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'username' => ['required', 'string', 'max:255', Rule::unique('user', 'username')->ignore($user)],
             'email' => ['required', 'email', 'max:255', Rule::unique('user', 'email')->ignore($user)],
-            'role' => ['required', Rule::in([User::ROLE_ADMINISTRATOR, User::ROLE_CUSTOMER])],
+            'role' => ['required', Rule::in([
+                User::ROLE_ADMINISTRATOR,
+                User::ROLE_CUSTOMER,
+                User::ROLE_COURIER,
+            ])],
             'password' => ['nullable', 'string', 'min:8', 'confirmed'],
         ]);
 
         DB::transaction(function () use ($request, $user, $validated): void {
             $user = User::query()->lockForUpdate()->findOrFail($user->getKey());
             $nextRole = $validated['role'];
+
+            if (
+                $user->isCourier()
+                && $nextRole !== User::ROLE_COURIER
+                && $this->hasActiveDeliveryAssignments($user)
+            ) {
+                throw ValidationException::withMessages([
+                    'role' => 'Kurir dengan pesanan aktif tidak dapat diubah role-nya.',
+                ]);
+            }
 
             if ($user->isAdministrator() && $nextRole !== User::ROLE_ADMINISTRATOR) {
                 if ((string) $request->user()->getAuthIdentifier() === (string) $user->getKey()) {
@@ -123,11 +142,27 @@ class UserController extends Controller
                 }
             }
 
+            if ($user->isCourier() && $this->hasActiveDeliveryAssignments($user)) {
+                throw ValidationException::withMessages([
+                    'user' => 'Kurir dengan pesanan aktif tidak dapat dihapus.',
+                ]);
+            }
+
             $user->delete();
         });
 
         return redirect()
             ->route('admin.users.index')
             ->with('status', 'User berhasil dihapus.');
+    }
+
+    private function hasActiveDeliveryAssignments(User $user): bool
+    {
+        return $user->deliveryAssignments()
+            ->whereIn('status', [
+                DeliveryAssignment::STATUS_PENDING,
+                DeliveryAssignment::STATUS_ACCEPTED,
+            ])
+            ->exists();
     }
 }

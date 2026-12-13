@@ -6,6 +6,7 @@ use Database\Factories\ProductFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable(['name', 'stock', 'price', 'image_path'])]
 class Product extends Model
@@ -24,5 +25,13 @@ class Product extends Model
             'stock' => 'integer',
             'price' => 'integer',
         ];
+    }
+
+    /**
+     * Get the transactions that include the product.
+     */
+    public function transactions(): HasMany
+    {
+        return $this->hasMany(Transaction::class);
     }
 }
