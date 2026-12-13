@@ -40,6 +40,23 @@ class UserAuthenticationTest extends TestCase
             ->assertDontSee('name="role"', false);
     }
 
+    public function test_login_and_registration_pages_render_without_site_navigation_or_footer(): void
+    {
+        foreach ([
+            route('login.index') => 'Masuk ke akun Anda',
+            route('login.create') => 'Buat akun Anda',
+        ] as $url => $heading) {
+            $this->get($url)
+                ->assertOk()
+                ->assertSee('<main class="auth-page">', false)
+                ->assertSee('<section class="auth-card"', false)
+                ->assertSee($heading)
+                ->assertSee('Tahu <span>YR</span>', false)
+                ->assertDontSee('<header class="tahu-header"', false)
+                ->assertDontSee('<footer class="tahu-footer"', false);
+        }
+    }
+
     public function test_login_form_does_not_offer_role_selection(): void
     {
         $response = $this->get(route('login.index'));

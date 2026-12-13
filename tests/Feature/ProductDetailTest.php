@@ -262,8 +262,6 @@ class ProductDetailTest extends TestCase
         foreach ([
             route('products.index'),
             route('products.show', $product),
-            route('login.index'),
-            route('login.create'),
         ] as $url) {
             $this->assertSharedSiteLayout($url);
         }
