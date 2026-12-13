@@ -41,6 +41,57 @@ class ProductDetailTest extends TestCase
             ->assertDontSee('Tahu Kuning Segar');
     }
 
+    public function test_homepage_product_showcase_renders_the_four_product_images_and_descriptions(): void
+    {
+        $response = $this->get(route('products.index'));
+        $content = $response->assertOk()->getContent();
+
+        $products = [
+            [
+                'name' => 'Tahu Kuning',
+                'image' => 'tahu-kuning.jpeg',
+                'description' => 'Tahu kuning siap masak dengan campuran kunyit dan garam yang menghasilkan rasa nikmat. Cocok untuk camilan sore Anda.',
+            ],
+            [
+                'name' => 'Tahu Putih',
+                'image' => 'tahu-putih.jpeg',
+                'description' => 'Tahu putih orisinal tanpa campuran apa pun yang melengkapi masakan rumahan Anda menjadi lebih bervariasi.',
+            ],
+            [
+                'name' => 'Ampas Tahu',
+                'image' => 'ampas-tahu.jpeg',
+                'description' => 'Ampas tahu yang sehat dan tepat dijadikan berbagai jenis pakan ternak.',
+            ],
+            [
+                'name' => 'Susu Kedelai',
+                'image' => 'susu-kedelai.jpeg',
+                'description' => 'Susu kedelai orisinal siap minum bagi Anda yang menyukai rasa netral. Tingkat kemanisannya dapat diatur dengan menambahkan gula sesuai selera.',
+            ],
+        ];
+
+        $this->assertSame(4, substr_count($content, 'class="hero-product-card"'));
+
+        foreach ($products as $product) {
+            $this->assertStringContainsString(
+                'assets-admin/img/products/'.$product['image'],
+                $content,
+            );
+            $this->assertStringContainsString('data-name="'.$product['name'].'"', $content);
+            $this->assertStringContainsString('data-description="'.$product['description'].'"', $content);
+            $this->assertFileExists(public_path('assets-admin/img/products/'.$product['image']));
+        }
+
+        $this->assertStringContainsString('id="showcase-description"', $content);
+        $this->assertStringContainsString(
+            'showcaseName.textContent = selectedOption.dataset.name;',
+            $content,
+        );
+        $this->assertStringContainsString(
+            'showcaseDescription.textContent = selectedOption.dataset.description;',
+            $content,
+        );
+    }
+
     public function test_favorites_page_is_removed(): void
     {
         $this->get('/favorite')->assertNotFound();

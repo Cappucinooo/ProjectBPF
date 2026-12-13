@@ -98,7 +98,7 @@
         .hero {
             position: relative;
             overflow: hidden;
-            min-height: 320px;
+            min-height: 430px;
             border: 1px solid var(--food-line);
             border-radius: .9rem;
             background: #fff;
@@ -109,7 +109,13 @@
         .hero-copy {
             position: relative;
             z-index: 1;
-            max-width: 56%;
+            display: flex;
+            width: 45%;
+            min-height: 430px;
+            flex-direction: column;
+            justify-content: center;
+            align-items: flex-start;
+            max-width: 45%;
             padding: clamp(1.75rem, 4vw, 3.5rem);
         }
 
@@ -125,10 +131,10 @@
             max-width: 420px;
             margin: .7rem 0 .8rem;
             color: var(--food-ink);
-            font-size: clamp(2rem, 4vw, 3.25rem);
+            font-size: clamp(1.75rem, 3.2vw, 2.5rem);
             font-weight: 700;
             letter-spacing: -.05em;
-            line-height: 1.05;
+            line-height: 1.12;
         }
 
         .hero p {
@@ -155,57 +161,93 @@
             color: #fff;
         }
 
-        .hero-product-note {
+        .hero-product-gallery {
             position: absolute;
-            top: 15%;
-            right: 6%;
-            display: flex;
-            width: 35%;
-            height: 70%;
-            flex-direction: column;
-            justify-content: center;
+            top: 0;
+            right: 0;
+            width: 53%;
+            height: 100%;
             overflow: hidden;
-            border: 1px solid #eee8e2;
-            border-radius: .75rem;
-            background: #f8f5f1;
-            padding: clamp(1.25rem, 3vw, 2rem);
+            border-radius: 0 .85rem .85rem 0;
+            background: transparent;
         }
 
-        .hero-product-note::after {
+        .hero-product-card {
             position: absolute;
-            right: -2.5rem;
-            bottom: -3rem;
-            width: 10rem;
-            height: 10rem;
-            border-radius: 50%;
-            background: #efe5dc;
-            content: '';
+            top: 50%;
+            display: block;
+            width: 38%;
+            height: 76%;
+            overflow: hidden;
+            border: 0;
+            border-radius: 1.15rem;
+            background: transparent;
+            padding: 0;
+            cursor: pointer;
+            transition:
+                left .45s ease,
+                width .45s ease,
+                height .45s ease,
+                opacity .45s ease,
+                transform .45s ease;
         }
 
-        .hero-product-label {
-            position: relative;
+        .hero-product-card img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .hero-product-card[data-position="active"] {
+            z-index: 4;
+            left: 53%;
+            width: 44%;
+            height: 78%;
+            opacity: 1;
+            transform: translate(-50%, -50%) rotate(0) scale(1);
+        }
+
+        .hero-product-card[data-position="previous"] {
+            z-index: 3;
+            left: 20%;
+            opacity: .9;
+            transform: translate(-50%, -50%) rotate(-8deg) scale(.82);
+        }
+
+        .hero-product-card[data-position="next"] {
+            z-index: 3;
+            left: 84%;
+            opacity: .9;
+            transform: translate(-50%, -50%) rotate(8deg) scale(.82);
+        }
+
+        .hero-product-card[data-position="far"] {
             z-index: 1;
-            color: var(--food-red);
-            font-size: .68rem;
+            left: 2%;
+            width: 30%;
+            height: 66%;
+            opacity: .56;
+            transform: translate(-50%, -50%) rotate(-14deg) scale(.72);
+        }
+
+        .hero-product-card:focus-visible {
+            outline: 3px solid #fff;
+            outline-offset: 2px;
+        }
+
+        .hero-selected-product {
+            margin: 0 0 .35rem;
+            font-size: clamp(1.1rem, 2vw, 1.45rem);
             font-weight: 700;
-            letter-spacing: .08em;
-            text-transform: uppercase;
         }
 
-        .hero-product-name {
-            position: relative;
-            z-index: 1;
-            margin-top: .5rem;
-            font-size: clamp(1.1rem, 2vw, 1.5rem);
-            font-weight: 600;
-        }
-
-        .hero-product-caption {
-            position: relative;
-            z-index: 1;
-            margin-top: .35rem;
+        .hero-selected-description {
+            min-height: 3rem;
+            margin-bottom: .7rem;
             color: var(--food-muted);
-            font-size: .82rem;
+            font-size: .95rem;
+            line-height: 1.6;
         }
 
         .section-heading {
@@ -346,7 +388,11 @@
 
         @media (max-width: 991.98px) {
             .hero {
-                min-height: 300px;
+                min-height: 400px;
+            }
+
+            .hero-copy {
+                min-height: 400px;
             }
         }
 
@@ -412,23 +458,52 @@
 
             .hero-copy {
                 max-width: 100%;
+                width: 100%;
+                min-height: auto;
                 padding: 1.5rem 1.25rem 1rem;
             }
 
             .hero h1 {
                 max-width: 360px;
-                font-size: clamp(2rem, 9vw, 2.75rem);
+                font-size: clamp(1.7rem, 7vw, 2.2rem);
             }
 
-            .hero-product-note {
+            .hero-product-gallery {
                 position: relative;
                 top: auto;
                 right: auto;
-                width: calc(100% - 2.5rem);
-                height: auto;
-                min-height: 120px;
-                margin: 0 1.25rem 1.25rem;
-                padding: 1.25rem;
+                width: 100%;
+                height: 330px;
+                border-radius: 0 0 .85rem .85rem;
+            }
+
+            .hero-product-card {
+                width: 38%;
+                height: 78%;
+            }
+
+            .hero-product-card[data-position="active"] {
+                left: 52%;
+                width: 48%;
+                height: 80%;
+            }
+
+            .hero-product-card[data-position="previous"] {
+                left: 19%;
+            }
+
+            .hero-product-card[data-position="next"] {
+                left: 85%;
+            }
+
+            .hero-product-card[data-position="far"] {
+                left: 2%;
+                width: 30%;
+                height: 65%;
+            }
+
+            .hero-selected-description {
+                min-height: 0;
             }
 
             .featured-grid {
@@ -457,17 +532,28 @@
         <section class="container py-4 py-lg-5" aria-labelledby="hero-title">
             <div class="hero">
                 <div class="hero-copy">
-                    <div class="hero-kicker">Tahu segar, siap untuk kebutuhan distribusi</div>
-                    <h1 id="hero-title">Dapatkan tahu berkualitas</h1>
-                    <p>Produk tahu segar untuk kebutuhan pasar, warung, rumah makan, dan keluarga.</p>
+                    <h1 id="hero-title">Dapatkan Produk Berkualitas Kami</h1>
+                    <div aria-live="polite" aria-atomic="true">
+                        <h2 class="hero-selected-product" id="showcase-name">{{ $showcaseProducts[0]['name'] }}</h2>
+                        <p class="hero-selected-description" id="showcase-description">
+                            {{ $showcaseProducts[0]['description'] }}
+                        </p>
+                    </div>
                     <a class="hero-button" href="#menu-unggulan">Lihat produk <span class="ms-2" aria-hidden="true">→</span></a>
                 </div>
-                <div class="hero-product-note">
-                    <span class="hero-product-label">Pilihan Tahu YR</span>
-                    <span class="hero-product-name">
-                        {{ $products->isNotEmpty() ? $products->first()->name : 'Segar untuk keluarga' }}
-                    </span>
-                    <span class="hero-product-caption">Untuk kebutuhan rumah hingga usaha.</span>
+                <div class="hero-product-gallery" role="group" aria-label="Pilih produk untuk melihat deskripsinya">
+                    @foreach ($showcaseProducts as $index => $showcaseProduct)
+                        <button class="hero-product-card" type="button" data-product-option
+                            data-name="{{ $showcaseProduct['name'] }}"
+                            data-image="{{ $showcaseProduct['image'] }}"
+                            data-description="{{ $showcaseProduct['description'] }}"
+                            aria-label="Pilih {{ $showcaseProduct['name'] }}"
+                            aria-pressed="{{ $index === 0 ? 'true' : 'false' }}"
+                            data-position="{{ $index === 0 ? 'active' : ($index === 1 ? 'next' : ($index === 2 ? 'far' : 'previous')) }}">
+                            <img src="{{ $showcaseProduct['image'] }}" alt="{{ $showcaseProduct['name'] }}"
+                                @if ($index > 1) loading="lazy" @endif>
+                        </button>
+                    @endforeach
                 </div>
             </div>
         </section>
@@ -509,6 +595,37 @@
 
     @include('tahu.partials.site-footer')
 
+    <script>
+        const showcaseName = document.querySelector('#showcase-name');
+        const showcaseDescription = document.querySelector('#showcase-description');
+        const showcaseOptions = document.querySelectorAll('[data-product-option]');
+
+        function selectShowcaseProduct(selectedOption) {
+            const selectedIndex = Array.from(showcaseOptions).indexOf(selectedOption);
+            const productCount = showcaseOptions.length;
+
+            showcaseOptions.forEach((option, index) => {
+                const position = (index - selectedIndex + productCount) % productCount;
+                const productPosition = position === 0
+                    ? 'active'
+                    : position === 1
+                        ? 'next'
+                        : position === productCount - 1
+                            ? 'previous'
+                            : 'far';
+
+                option.dataset.position = productPosition;
+                option.setAttribute('aria-pressed', String(position === 0));
+            });
+
+            showcaseName.textContent = selectedOption.dataset.name;
+            showcaseDescription.textContent = selectedOption.dataset.description;
+        }
+
+        showcaseOptions.forEach((option) => {
+            option.addEventListener('click', () => selectShowcaseProduct(option));
+        });
+    </script>
 </body>
 
 </html>
