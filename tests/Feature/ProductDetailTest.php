@@ -92,6 +92,18 @@ class ProductDetailTest extends TestCase
         );
     }
 
+    public function test_homepage_shows_an_interactive_map_and_google_maps_link_without_chat_or_questions(): void
+    {
+        $this->get(route('products.index'))
+            ->assertOk()
+            ->assertSee('title="Peta interaktif lokasi TahuYR"', false)
+            ->assertSee('https://maps.google.com/maps?q=Jl.+Anak+Bangsa', false)
+            ->assertSee('loading="eager"', false)
+            ->assertSee('Lihat di Google Maps')
+            ->assertDontSee('Chat WhatsApp')
+            ->assertDontSee('Masih ada pertanyaan?');
+    }
+
     public function test_favorites_page_is_removed(): void
     {
         $this->get('/favorite')->assertNotFound();

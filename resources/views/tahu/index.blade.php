@@ -272,6 +272,28 @@
             gap: 1rem;
         }
 
+        .location-map-card {
+            overflow: hidden;
+            border: 1px solid var(--food-line);
+            border-radius: 1rem;
+            background: #fff;
+            box-shadow: 0 .55rem 1.5rem rgba(41, 55, 64, .06);
+        }
+
+        .location-map-frame {
+            display: block;
+            width: 100%;
+            height: 420px;
+            border: 0;
+        }
+
+        .location-map-actions {
+            display: flex;
+            justify-content: flex-end;
+            border-top: 1px solid var(--food-line);
+            padding: 1rem;
+        }
+
         .menu-card {
             min-width: 0;
             overflow: hidden;
@@ -513,6 +535,10 @@
             .featured-grid {
                 gap: .75rem;
             }
+
+            .location-map-frame {
+                height: 320px;
+            }
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -593,6 +619,28 @@
                         <p>Produk baru akan tampil di sini setelah ditambahkan.</p>
                     </div>
                 @endforelse
+            </div>
+        </section>
+
+        <section class="container pt-3 pb-5" aria-labelledby="location-title">
+            <div class="section-heading">
+                <h2 id="location-title">Lokasi TahuYR</h2>
+            </div>
+            <div class="location-map-card">
+                <iframe
+                    class="location-map-frame"
+                    title="Peta interaktif lokasi TahuYR"
+                    src="https://maps.google.com/maps?q=Jl.+Anak+Bangsa%2C+Kelurahan+Sialang+Sakti%2C+Tenayan+Raya%2C+Kota+Pekanbaru%2C+Riau+28131&amp;z=15&amp;output=embed"
+                    loading="eager"
+                    referrerpolicy="no-referrer-when-downgrade"
+                    allowfullscreen></iframe>
+                <div class="location-map-actions">
+                    <a
+                        class="btn btn-primary"
+                        href="https://www.google.com/maps/search/?api=1&amp;query=Jl.+Anak+Bangsa%2C+Kelurahan+Sialang+Sakti%2C+Tenayan+Raya%2C+Kota+Pekanbaru%2C+Riau+28131"
+                        target="_blank"
+                        rel="noopener noreferrer">Lihat di Google Maps</a>
+                </div>
             </div>
         </section>
     </main>
