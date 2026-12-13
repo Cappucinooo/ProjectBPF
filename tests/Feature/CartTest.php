@@ -13,6 +13,20 @@ class CartTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_adding_a_product_redirects_to_the_product_section_and_shows_confirmation(): void
+    {
+        $customer = User::factory()->create();
+        $product = Product::factory()->create(['name' => 'Tahu Kuning']);
+
+        $this->actingAs($customer)
+            ->post(route('cart.store', $product), ['quantity' => 1])
+            ->assertRedirect(route('products.index').'#menu-unggulan');
+
+        $this->get(route('products.index'))
+            ->assertOk()
+            ->assertSee('Tahu Kuning berhasil dimasukkan ke keranjang.');
+    }
+
     public function test_customer_can_add_products_and_checkout_them_as_one_order(): void
     {
         $customer = User::factory()->create();
@@ -31,12 +45,10 @@ class CartTest extends TestCase
         ]);
 
         $this->actingAs($customer)
-            ->from(route('products.show', $yellowTofu))
             ->post(route('cart.store', $yellowTofu), ['quantity' => 2])
-            ->assertRedirect(route('products.show', $yellowTofu));
-        $this->from(route('products.show', $soyMilk))
-            ->post(route('cart.store', $soyMilk), ['quantity' => 3])
-            ->assertRedirect(route('products.show', $soyMilk));
+            ->assertRedirect(route('products.index').'#menu-unggulan');
+        $this->post(route('cart.store', $soyMilk), ['quantity' => 3])
+            ->assertRedirect(route('products.index').'#menu-unggulan');
 
         $this->get(route('cart.index'))
             ->assertOk()

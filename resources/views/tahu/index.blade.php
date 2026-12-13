@@ -610,6 +610,10 @@
                 </div>
             </div>
 
+            @if (session('status'))
+                <div class="alert alert-success" role="status">{{ session('status') }}</div>
+            @endif
+
             <div class="featured-grid">
                 @forelse ($products as $item)
                     <article class="menu-card">

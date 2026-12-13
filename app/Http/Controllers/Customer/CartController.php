@@ -38,7 +38,9 @@ class CartController extends Controller
 
         $cart->add($request, $customer, $product, (int) $validated['quantity']);
 
-        return back()->with('status', $product->name.' berhasil dimasukkan ke keranjang.');
+        return redirect()
+            ->to(route('products.index').'#menu-unggulan')
+            ->with('status', $product->name.' berhasil dimasukkan ke keranjang.');
     }
 
     public function update(Request $request, Product $product, CustomerCart $cart): RedirectResponse
