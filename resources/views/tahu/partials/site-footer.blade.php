@@ -13,6 +13,11 @@
             <nav class="tahu-footer-links" aria-label="Menu footer">
                 <a href="{{ route('products.index') }}">Beranda</a>
                 <a href="{{ route('products.index') }}#menu-unggulan">Produk</a>
+                @auth
+                    @if (auth()->user()->role === \App\Models\User::ROLE_CUSTOMER)
+                        <a href="{{ route('cart.index') }}">Keranjang</a>
+                    @endif
+                @endauth
             </nav>
         </section>
 

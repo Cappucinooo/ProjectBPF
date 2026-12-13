@@ -51,7 +51,7 @@
             color: #65675f;
         }
     </style>
-    <link rel="stylesheet" href="{{ asset('assets-admin/css/tahuyr-theme.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets-admin/css/tahuyr-theme.css') }}?v={{ filemtime(public_path('assets-admin/css/tahuyr-theme.css')) }}">
 </head>
 
 <body>

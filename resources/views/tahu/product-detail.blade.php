@@ -113,7 +113,7 @@
             display: grid;
             grid-template-columns: minmax(0, .9fr) minmax(0, 1.15fr) minmax(260px, .8fr);
             gap: 1rem;
-            align-items: start;
+            align-items: stretch;
             padding-bottom: 2.5rem;
         }
 
@@ -295,8 +295,18 @@
             text-decoration: none;
         }
 
+        .purchase-button-secondary {
+            border: 1px solid var(--food-red-dark);
+            background: #fff;
+            color: var(--food-red-dark);
+        }
+
         .purchase-button-primary:hover:not(:disabled) {
             background: #69372f;
+        }
+
+        .purchase-button-secondary:hover:not(:disabled) {
+            background: #f5efeb;
         }
 
         .purchase-button:disabled {
@@ -449,7 +459,8 @@
                     <span class="purchase-product-name">{{ $product->name }}</span>
                 </div>
 
-                <form method="GET" action="{{ route('transactions.checkout', $product) }}">
+                <form method="POST" action="{{ route('cart.store', $product) }}">
+                    @csrf
                     <label class="quantity-label" for="product-quantity">Jumlah tahu</label>
                     <div class="quantity-control">
                         <button type="button" data-quantity-step="-1" aria-label="Kurangi jumlah"
@@ -470,12 +481,20 @@
                     <div class="purchase-actions">
                         @if ($canPurchase)
                             <button class="purchase-button purchase-button-primary" type="submit"
+                                formmethod="GET" formaction="{{ route('transactions.checkout', $product) }}"
                                 @disabled($product->stock < 1)>
                                 Beli langsung
+                            </button>
+                            <button class="purchase-button purchase-button-secondary" type="submit"
+                                @disabled($product->stock < 1)>
+                                Masukkan ke Keranjang
                             </button>
                         @elseif (auth()->guest() && $product->stock > 0)
                             <a class="purchase-button purchase-button-primary" href="{{ route('login.index') }}">
                                 Beli langsung
+                            </a>
+                            <a class="purchase-button purchase-button-secondary" href="{{ route('login.index') }}">
+                                Masukkan ke Keranjang
                             </a>
                         @endif
                     </div>
@@ -483,6 +502,8 @@
             </aside>
         </div>
     </main>
+
+    @include('tahu.partials.brand-benefits')
 
     @include('tahu.partials.site-footer')
 

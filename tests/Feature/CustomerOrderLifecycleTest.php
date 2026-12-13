@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Product;
 use App\Models\Transaction;
+use App\Models\TransactionItem;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -95,6 +96,43 @@ class CustomerOrderLifecycleTest extends TestCase
             'transaction_id' => $transaction->id,
             'title' => 'Pesanan dibatalkan',
         ]);
+    }
+
+    public function test_customer_can_cancel_an_unpaid_multi_item_qris_order_and_restore_all_reserved_stock(): void
+    {
+        $customer = User::factory()->create();
+        $firstProduct = Product::factory()->create(['stock' => 5, 'price' => 12000]);
+        $secondProduct = Product::factory()->create(['stock' => 4, 'price' => 8000]);
+        $transaction = Transaction::factory()->for($customer)->for($firstProduct)->create([
+            'quantity' => 5,
+            'unit_price' => 12000,
+            'total_amount' => 48000,
+            'payment_method' => Transaction::PAYMENT_METHOD_QRIS,
+            'payment_status' => Transaction::PAYMENT_STATUS_AWAITING,
+            'status' => Transaction::STATUS_AWAITING_PAYMENT,
+        ]);
+        TransactionItem::factory()->for($transaction)->for($firstProduct)->create([
+            'product_name' => $firstProduct->name,
+            'quantity' => 2,
+            'unit_price' => 12000,
+            'total_amount' => 24000,
+        ]);
+        TransactionItem::factory()->for($transaction)->for($secondProduct)->create([
+            'product_name' => $secondProduct->name,
+            'quantity' => 3,
+            'unit_price' => 8000,
+            'total_amount' => 24000,
+        ]);
+        $firstProduct->decrement('stock', 2);
+        $secondProduct->decrement('stock', 3);
+
+        $this->actingAs($customer)
+            ->post(route('transactions.cancel', $transaction))
+            ->assertRedirect(route('transactions.show', $transaction));
+
+        $this->assertSame(Transaction::STATUS_CANCELLED, $transaction->fresh()->status);
+        $this->assertSame(5, $firstProduct->fresh()->stock);
+        $this->assertSame(4, $secondProduct->fresh()->stock);
     }
 
     public function test_customer_cannot_cancel_a_qris_order_after_submitting_payment_proof(): void

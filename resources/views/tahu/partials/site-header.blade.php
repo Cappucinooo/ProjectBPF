@@ -5,6 +5,11 @@
         <nav class="tahu-nav" aria-label="Navigasi utama">
             <a href="{{ route('products.index') }}">Beranda</a>
             <a href="{{ route('products.index') }}#menu-unggulan">Produk</a>
+            @auth
+                @if (auth()->user()->role === \App\Models\User::ROLE_CUSTOMER)
+                    <a href="{{ route('cart.index') }}">Keranjang</a>
+                @endif
+            @endauth
         </nav>
 
         <div class="tahu-header-actions">
@@ -41,6 +46,7 @@
                 @auth
                     @if (auth()->user()->role === \App\Models\User::ROLE_CUSTOMER)
                         <a href="{{ route('profile.edit') }}">Akun Saya</a>
+                        <a href="{{ route('cart.index') }}">Keranjang</a>
                         <a href="{{ route('transactions.mine') }}">Pesanan Saya</a>
                     @elseif (auth()->user()->isAdministrator())
                         <a href="{{ route('admin.users.index') }}">Panel admin</a>

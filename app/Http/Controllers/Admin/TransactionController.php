@@ -25,7 +25,7 @@ class TransactionController extends Controller
 
         return view('tahu.admin.transactions.index', [
             'transactions' => Transaction::query()
-                ->with(['histories', 'latestDeliveryAssignment.courier', 'returnRequest'])
+                ->with(['histories', 'items', 'latestDeliveryAssignment.courier', 'returnRequest'])
                 ->orderByDesc('created_at')
                 ->orderByDesc('id')
                 ->paginate(15),

@@ -53,7 +53,16 @@
                             {{ $transaction->shipping_district }}, {{ $transaction->shipping_city }},
                             {{ $transaction->shipping_province }} {{ $transaction->shipping_postal_code }}
                         </p>
-                        <p class="mb-1"><strong>Produk:</strong> {{ $transaction->product_name }} × {{ $transaction->quantity }}</p>
+                        <div class="mb-1">
+                            <strong>Produk:</strong>
+                            @forelse ($transaction->items as $item)
+                                <span class="d-block">
+                                    {{ $item->product_name }} × {{ $item->quantity }}
+                                </span>
+                            @empty
+                                {{ $transaction->product_name }} × {{ $transaction->quantity }}
+                            @endforelse
+                        </div>
                         <p class="mb-0">
                             <strong>Pembayaran:</strong>
                             {{ $transaction->payment_method === \App\Models\Transaction::PAYMENT_METHOD_QRIS ? 'QRIS' : 'COD' }}

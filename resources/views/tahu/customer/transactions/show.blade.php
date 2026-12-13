@@ -264,10 +264,22 @@
                 <section class="card border-0 shadow-sm mb-4" aria-labelledby="order-summary-title">
                     <div class="card-body p-3 p-md-4">
                         <h2 id="order-summary-title" class="order-section-title h5 fw-bold mb-3">Ringkasan pesanan</h2>
-                        <div class="order-summary-row mb-2">
-                            <span>{{ $transaction->product_name }} × {{ $transaction->quantity }}</span>
-                            <span>Rp{{ number_format($transaction->total_amount, 0, ',', '.') }}</span>
-                        </div>
+                        @forelse ($transaction->items as $item)
+                            <div class="order-summary-row mb-2">
+                                <span>
+                                    {{ $item->product_name }} × {{ $item->quantity }}
+                                    <span class="order-muted small">
+                                        (Rp{{ number_format($item->unit_price, 0, ',', '.') }}/unit)
+                                    </span>
+                                </span>
+                                <span>Rp{{ number_format($item->total_amount, 0, ',', '.') }}</span>
+                            </div>
+                        @empty
+                            <div class="order-summary-row mb-2">
+                                <span>{{ $transaction->product_name }} × {{ $transaction->quantity }}</span>
+                                <span>Rp{{ number_format($transaction->total_amount, 0, ',', '.') }}</span>
+                            </div>
+                        @endforelse
                         <hr>
                         <div class="order-summary-row fw-bold mb-3">
                             <span>Total</span>

@@ -46,7 +46,16 @@ a:hover {
 .tahu-header-action {
     border-radius: .7rem;
     font-weight: 600;
-    transition: background-color .18s ease, border-color .18s ease, color .18s ease, box-shadow .18s ease;
+    transition: transform .24s cubic-bezier(.2, .75, .25, 1), background-color .18s ease, border-color .18s ease, color .18s ease, box-shadow .18s ease;
+}
+
+button,
+summary,
+[role="button"],
+.header-action,
+.hero-button,
+.purchase-button {
+    transition: transform .24s cubic-bezier(.2, .75, .25, 1), background-color .18s ease, border-color .18s ease, color .18s ease, box-shadow .18s ease;
 }
 
 .btn-primary,
@@ -77,6 +86,35 @@ a:hover {
     background-color: var(--tyr-gold-hover);
     border-color: var(--tyr-gold-hover);
     color: var(--tyr-ink);
+}
+
+button:not(.hero-product-card):not(:disabled):not(.disabled):hover,
+summary:hover,
+.btn:not(:disabled):not(.disabled):hover,
+[role="button"]:not([aria-disabled="true"]):hover,
+.header-action:not(:disabled):hover,
+.tahu-header-action:not(:disabled):hover,
+.admin-logout:not(:disabled):hover,
+.courier-logout:not(:disabled):hover,
+.hero-button:not(.disabled):hover,
+.purchase-button:not(:disabled):not(.disabled):hover {
+    transform: translateY(-4px) scale(1.04);
+    box-shadow: 0 .65rem 1.3rem rgba(41, 55, 64, .22);
+    filter: brightness(1.03);
+}
+
+button:not(.hero-product-card):not(:disabled):not(.disabled):active,
+summary:active,
+.btn:not(:disabled):not(.disabled):active,
+[role="button"]:not([aria-disabled="true"]):active,
+.header-action:not(:disabled):active,
+.tahu-header-action:not(:disabled):active,
+.admin-logout:not(:disabled):active,
+.courier-logout:not(:disabled):active,
+.hero-button:not(.disabled):active,
+.purchase-button:not(:disabled):not(.disabled):active {
+    transform: translateY(0) scale(.94);
+    box-shadow: 0 .12rem .3rem rgba(41, 55, 64, .18);
 }
 
 .btn-outline-primary,
@@ -194,9 +232,125 @@ a:hover {
     box-shadow: 0 .55rem 1.5rem rgba(41, 55, 64, .06);
 }
 
+.menu-card {
+    transition:
+        transform .48s cubic-bezier(.16, 1, .3, 1),
+        border-color .35s ease,
+        box-shadow .48s cubic-bezier(.16, 1, .3, 1);
+}
+
 .menu-card:hover {
     border-color: #d8bd69;
-    box-shadow: 0 .7rem 1.8rem rgba(41, 55, 64, .1);
+    transform: translateY(-5px) scale(1.02);
+    box-shadow: 0 .8rem 1.8rem rgba(41, 55, 64, .15);
+}
+
+.menu-card:active {
+    transition-duration: .16s;
+    transform: translateY(-1px) scale(.985);
+}
+
+.brand-benefits-panel {
+    overflow: hidden;
+    border: 1px solid var(--tyr-line);
+    border-radius: 1rem;
+    background: var(--tyr-surface);
+    box-shadow: 0 .5rem 1.5rem rgba(41, 55, 64, .04);
+}
+
+.brand-benefits-logo {
+    margin: 0;
+    color: var(--tyr-ink);
+    font-size: clamp(1.7rem, 3vw, 2.2rem);
+    font-weight: 800;
+    letter-spacing: -.06em;
+    line-height: 1;
+    padding: 1.35rem 1rem;
+}
+
+.brand-benefits-logo span {
+    color: var(--tyr-gold-dark);
+}
+
+.brand-benefits-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    padding: 1rem;
+}
+
+.brand-benefit {
+    position: relative;
+    z-index: 0;
+    isolation: isolate;
+    border-radius: .85rem;
+    background: transparent;
+    padding: 1.5rem 1rem;
+    text-align: center;
+    transition: z-index 0s linear .35s;
+}
+
+.brand-benefit::before {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    border: 1px solid var(--tyr-line);
+    border-radius: inherit;
+    background: var(--tyr-surface);
+    box-shadow: 0 .35rem 1rem rgba(41, 55, 64, .035);
+    content: "";
+    pointer-events: none;
+    transition: transform .35s cubic-bezier(.2, .75, .25, 1), box-shadow .25s ease;
+}
+
+.brand-benefit:hover {
+    z-index: 2;
+    transition-delay: 0s;
+}
+
+.brand-benefit:hover::before {
+    transform: scale(3, 1.1);
+    box-shadow: 0 .65rem 1.3rem rgba(41, 55, 64, .18);
+}
+
+@media (min-width: 768px) {
+    .brand-benefit:first-child:hover::before {
+        transform: translateX(calc(100% + 1rem)) scale(3, 1.1);
+    }
+
+    .brand-benefit:nth-child(3):hover::before {
+        transform: translateX(calc(-100% - 1rem)) scale(3, 1.1);
+    }
+}
+
+.brand-benefit h3,
+.brand-benefit p {
+    position: relative;
+    transition: transform .35s cubic-bezier(.2, .75, .25, 1);
+}
+
+.brand-benefit:first-child:hover h3,
+.brand-benefit:first-child:hover p {
+    transform: translateX(calc(100% + 1rem));
+}
+
+.brand-benefit:nth-child(3):hover h3,
+.brand-benefit:nth-child(3):hover p {
+    transform: translateX(calc(-100% - 1rem));
+}
+
+.brand-benefit h3 {
+    margin: 0 0 .45rem;
+    color: var(--tyr-ink);
+    font-size: 1.05rem;
+    font-weight: 700;
+}
+
+.brand-benefit p {
+    margin: 0;
+    color: var(--tyr-muted);
+    font-size: .9rem;
+    line-height: 1.55;
 }
 
 .admin-page-card .table,
@@ -382,7 +536,92 @@ main .text-uppercase.fw-bold.small.mb-2 {
     color: var(--tyr-muted);
 }
 
+@media (max-width: 767.98px) {
+    .brand-benefits-grid {
+        grid-template-columns: 1fr;
+        gap: .75rem;
+        padding: .75rem;
+    }
+
+    .brand-benefit:hover::before {
+        transform-origin: center;
+        transform: scale(1.02);
+    }
+
+    .brand-benefit:first-child:hover h3,
+    .brand-benefit:first-child:hover p,
+    .brand-benefit:nth-child(3):hover h3,
+    .brand-benefit:nth-child(3):hover p {
+        transform: none;
+    }
+}
+
+html.customer-scroll-reveal-ready [data-scroll-reveal] {
+    opacity: 0;
+    translate: 0 1.5rem;
+    filter: blur(4px);
+    transition: opacity .65s ease, translate .7s cubic-bezier(.2, .7, .2, 1), filter .65s ease;
+    transition-delay: var(--scroll-reveal-delay, 0ms);
+}
+
+html.customer-scroll-reveal-ready .menu-card[data-scroll-reveal] {
+    transition:
+        opacity .65s ease var(--scroll-reveal-delay, 0ms),
+        translate .7s cubic-bezier(.2, .7, .2, 1) var(--scroll-reveal-delay, 0ms),
+        filter .65s ease var(--scroll-reveal-delay, 0ms),
+        transform .48s cubic-bezier(.16, 1, .3, 1),
+        border-color .35s ease,
+        box-shadow .48s cubic-bezier(.16, 1, .3, 1);
+}
+
+html.customer-scroll-reveal-ready [data-scroll-reveal].is-scroll-revealed {
+    opacity: 1;
+    translate: 0 0;
+    filter: blur(0);
+}
+
+html.customer-footer-letters-ready .tahu-footer-letter-word {
+    display: inline-block;
+    white-space: nowrap;
+}
+
+html.customer-footer-letters-ready .tahu-footer-letter {
+    display: inline-block;
+    opacity: 0;
+    transform: translateY(.35em);
+    transition: opacity .65s ease, transform .7s cubic-bezier(.2, .7, .2, 1);
+}
+
+html.customer-footer-letters-ready .tahu-footer.is-letter-revealed .tahu-footer-letter {
+    opacity: 1;
+    transform: translateY(0);
+}
+
 @media (prefers-reduced-motion: reduce) {
+    html.customer-scroll-reveal-ready [data-scroll-reveal] {
+        opacity: 1;
+        translate: none;
+        filter: none;
+        transition: none;
+    }
+
+    html.customer-footer-letters-ready .tahu-footer-letter {
+        opacity: 1;
+        transform: none;
+        transition: none;
+    }
+
+    :is(button:not(.hero-product-card), summary, .btn, [role="button"], .header-action, .tahu-header-action, .admin-logout, .courier-logout, .hero-button, .purchase-button):is(:hover, :active) {
+        transform: none !important;
+    }
+
+    .menu-card:is(:hover, :active),
+    .brand-benefit:hover::before,
+    .brand-benefit:hover h3,
+    .brand-benefit:hover p {
+        transform: none !important;
+    }
+
     *,
     *::before,
     *::after {

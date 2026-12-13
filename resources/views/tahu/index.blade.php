@@ -188,7 +188,9 @@
                 width .45s ease,
                 height .45s ease,
                 opacity .45s ease,
-                transform .45s ease;
+                transform .45s ease,
+                filter .18s ease,
+                box-shadow .18s ease;
         }
 
         .hero-product-card img {
@@ -233,6 +235,16 @@
         .hero-product-card:focus-visible {
             outline: 3px solid #fff;
             outline-offset: 2px;
+        }
+
+        .hero-product-card:hover {
+            filter: brightness(1.08);
+            box-shadow: 0 .65rem 1.3rem rgba(41, 55, 64, .22);
+        }
+
+        .hero-product-card:active {
+            filter: brightness(.92);
+            box-shadow: 0 .12rem .3rem rgba(41, 55, 64, .18);
         }
 
         .hero-selected-product {
@@ -587,6 +599,8 @@
                 </div>
             </div>
         </section>
+
+        @include('tahu.partials.brand-benefits')
 
         <section id="menu-unggulan" class="container pt-3 pb-5" aria-labelledby="featured-title">
             <div class="section-heading">

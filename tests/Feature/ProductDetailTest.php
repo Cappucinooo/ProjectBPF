@@ -92,6 +92,34 @@ class ProductDetailTest extends TestCase
         );
     }
 
+    public function test_homepage_displays_tahuyr_benefits_before_the_product_catalog(): void
+    {
+        $content = $this->get(route('products.index'))
+            ->assertOk()
+            ->getContent();
+
+        $benefitsPosition = strpos($content, 'id="brand-benefits-title"');
+        $productsPosition = strpos($content, 'id="menu-unggulan"');
+
+        $this->assertNotFalse($benefitsPosition);
+        $this->assertNotFalse($productsPosition);
+        $this->assertLessThan($productsPosition, $benefitsPosition);
+        $this->assertStringContainsString('class="brand-benefits-panel"', $content);
+        $this->assertSame(3, substr_count($content, 'class="brand-benefit"'));
+
+        foreach ([
+            'Tahu<span>YR</span>',
+            'Sumber Protein',
+            'Mudah diolah untuk menu harian',
+            'Praktis',
+            'Bisa diminum langsung hangat atau dingin',
+            'Hemat',
+            'Harga lebih murah dibanding bahan pakan sumber protein konvensional',
+        ] as $text) {
+            $this->assertStringContainsString($text, $content);
+        }
+    }
+
     public function test_homepage_shows_an_interactive_map_and_google_maps_link_without_chat_or_questions(): void
     {
         $this->get(route('products.index'))
@@ -126,6 +154,9 @@ class ProductDetailTest extends TestCase
             ->assertSee('id="product-quantity"', false)
             ->assertSee('max="8"', false)
             ->assertSee('Beli langsung')
+            ->assertSee('id="brand-benefits-title"', false)
+            ->assertSee('Sumber Protein')
+            ->assertSee('Mudah diolah untuk menu harian')
             ->assertDontSee('+ Tambah ke keranjang')
             ->assertDontSee('Chat')
             ->assertDontSee('Favorite')
@@ -206,6 +237,18 @@ class ProductDetailTest extends TestCase
             $footerMenu,
         );
         $this->assertSame(2, substr_count($footerMenu, '<a '));
+    }
+
+    public function test_customer_sees_the_cart_link_in_the_footer_menu(): void
+    {
+        $customer = User::factory()->create([
+            'role' => User::ROLE_CUSTOMER,
+        ]);
+
+        $this->actingAs($customer)
+            ->get(route('products.index'))
+            ->assertOk()
+            ->assertSee('<a href="'.route('cart.index').'">Keranjang</a>', false);
     }
 
     public function test_shared_header_and_footer_render_on_public_and_customer_pages(): void

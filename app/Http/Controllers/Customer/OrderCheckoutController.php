@@ -7,20 +7,91 @@ use App\Models\CustomerAddress;
 use App\Models\Product;
 use App\Models\Transaction;
 use App\Models\User;
+use App\Services\CustomerCart;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class OrderCheckoutController extends Controller
 {
-    public function checkout(Request $request, Product $product): View
+    private const MAX_TRANSACTION_QUANTITY = 4_294_967_295;
+
+    public function checkout(Request $request, Product $product, CustomerCart $cart): View
     {
         $validated = $request->validate([
             'quantity' => ['required', 'integer', 'min:1'],
         ]);
+        $items = collect([$cart->line($product, (int) $validated['quantity'])]);
+
+        return $this->checkoutView($request, $items, false, $cart);
+    }
+
+    public function checkoutCart(Request $request, CustomerCart $cart): View|RedirectResponse
+    {
+        $customer = $request->user();
+        abort_unless($customer instanceof User, 403);
+        $items = $cart->lines($request, $customer);
+
+        if ($items->isEmpty()) {
+            return redirect()
+                ->route('cart.index')
+                ->with('status', 'Keranjang kosong. Tambahkan produk sebelum checkout.');
+        }
+
+        return $this->checkoutView($request, $items, true, $cart);
+    }
+
+    public function store(Request $request, Product $product): RedirectResponse
+    {
+        $customer = $request->user();
+        abort_unless($customer instanceof User, 403);
+        $validated = $this->validateCheckout($request, $customer, true);
+        $this->assertQrisAvailable($validated);
+        $transaction = $this->createTransaction($customer, [[
+            'product_id' => (int) $product->getKey(),
+            'quantity' => (int) $validated['quantity'],
+        ]], $validated);
+
+        return $this->redirectToTransaction($transaction, $validated['payment_method']);
+    }
+
+    public function storeCart(Request $request, CustomerCart $cart): RedirectResponse
+    {
+        $customer = $request->user();
+        abort_unless($customer instanceof User, 403);
+        $cartLines = $cart->lines($request, $customer);
+
+        if ($cartLines->isEmpty()) {
+            return redirect()
+                ->route('cart.index')
+                ->with('status', 'Keranjang kosong. Tambahkan produk sebelum checkout.');
+        }
+
+        $validated = $this->validateCheckout($request, $customer, false);
+        $this->assertQrisAvailable($validated);
+        $items = $cartLines->map(fn (array $line): array => [
+            'product_id' => (int) $line['product']->getKey(),
+            'quantity' => $line['quantity'],
+        ])->all();
+        $transaction = $this->createTransaction($customer, $items, $validated);
+        $cart->clear($request, $customer);
+
+        return $this->redirectToTransaction($transaction, $validated['payment_method']);
+    }
+
+    /**
+     * @param  Collection<int, array{product: Product, quantity: int, line_total: int}>  $items
+     */
+    private function checkoutView(
+        Request $request,
+        Collection $items,
+        bool $isCart,
+        CustomerCart $cart,
+    ): View {
         $customer = $request->user();
         abort_unless($customer instanceof User, 403);
         $addresses = $customer->addresses()
@@ -29,10 +100,20 @@ class OrderCheckoutController extends Controller
             ->get();
         $defaultAddress = $addresses->first(fn (CustomerAddress $address): bool => $address->is_default)
             ?? $addresses->first();
+        $firstLine = $items->first();
+        $firstProduct = $firstLine['product'];
 
         return view('tahu.customer.checkout', [
-            'product' => $product,
-            'quantity' => (int) $validated['quantity'],
+            'items' => $items,
+            'subtotal' => $cart->total($items),
+            'cartStockIssues' => $items->filter(
+                fn (array $line): bool => $line['quantity'] > $line['product']->stock,
+            )->values(),
+            'checkoutAction' => $isCart
+                ? route('cart.checkout.store')
+                : route('transactions.store', $firstProduct),
+            'backUrl' => $isCart ? route('cart.index') : route('products.show', $firstProduct),
+            'isCart' => $isCart,
             'customer' => $customer,
             'addresses' => $addresses,
             'defaultAddressId' => $defaultAddress?->getKey(),
@@ -41,14 +122,13 @@ class OrderCheckoutController extends Controller
         ]);
     }
 
-    public function store(Request $request, Product $product): RedirectResponse
+    /**
+     * @return array<string, mixed>
+     */
+    private function validateCheckout(Request $request, User $customer, bool $includeQuantity): array
     {
-        $customer = $request->user();
-        abort_unless($customer instanceof User, 403);
-
         $usingNewAddress = $request->input('address_mode') === 'new';
-        $validated = $request->validate([
-            'quantity' => ['required', 'integer', 'min:1'],
+        $rules = [
             'payment_method' => ['required', Rule::in([
                 Transaction::PAYMENT_METHOD_COD,
                 Transaction::PAYMENT_METHOD_QRIS,
@@ -73,50 +153,91 @@ class OrderCheckoutController extends Controller
                 ? ['required', Rule::in(['home', 'office', 'other'])]
                 : [],
             'make_default' => ['nullable', 'boolean'],
-        ], [
+        ];
+
+        if ($includeQuantity) {
+            $rules['quantity'] = ['required', 'integer', 'min:1'];
+        }
+
+        return $request->validate($rules, [
             'shipping_postal_code.regex' => 'Kode pos harus berisi 5 sampai 10 angka.',
             'shipping_label.in' => 'Jenis alamat yang dipilih tidak valid.',
             'address_id.exists' => 'Alamat yang dipilih tidak valid.',
         ]);
+    }
 
-        if (
-            $validated['payment_method'] === Transaction::PAYMENT_METHOD_QRIS
-            && $this->qrisImagePath() === null
-        ) {
-            throw ValidationException::withMessages([
-                'payment_method' => 'Pembayaran QRIS belum tersedia karena QR merchant belum dikonfigurasi.',
-            ]);
-        }
+    /**
+     * @param  array<int, array{product_id: int, quantity: int}>  $items
+     * @param  array<string, mixed>  $validated
+     */
+    private function createTransaction(User $customer, array $items, array $validated): Transaction
+    {
+        $productIds = array_column($items, 'product_id');
+        sort($productIds);
 
-        $quantity = (int) $validated['quantity'];
-        $paymentMethod = $validated['payment_method'];
-
-        $transaction = DB::transaction(function () use (
-            $customer,
-            $product,
-            $quantity,
-            $paymentMethod,
-            $usingNewAddress,
-            $validated,
-        ): Transaction {
-            $currentProduct = Product::query()
+        return DB::transaction(function () use ($customer, $items, $productIds, $validated): Transaction {
+            $products = Product::query()
+                ->whereKey($productIds)
+                ->orderBy('id')
                 ->lockForUpdate()
-                ->findOrFail($product->getKey());
+                ->get()
+                ->keyBy('id');
 
-            if ($quantity > $currentProduct->stock) {
+            if ($products->count() !== \count($productIds)) {
                 throw ValidationException::withMessages([
-                    'quantity' => 'Stok produk tersisa '.$currentProduct->stock.' unit.',
+                    'items' => 'Salah satu produk tidak lagi tersedia.',
                 ]);
             }
 
-            $unitPrice = $currentProduct->price;
+            $orderLines = [];
+            $totalQuantity = 0;
+            $totalAmount = 0;
 
-            if ($unitPrice > 0 && $quantity > intdiv(PHP_INT_MAX, $unitPrice)) {
-                throw ValidationException::withMessages([
-                    'quantity' => 'Jumlah pembelian menghasilkan total harga yang terlalu besar.',
-                ]);
+            foreach ($items as $item) {
+                $product = $products->get($item['product_id']);
+                $quantity = $item['quantity'];
+                $stockErrorKey = \count($items) === 1 ? 'quantity' : 'items';
+
+                if ($quantity > $product->stock) {
+                    $message = \count($items) === 1
+                        ? 'Stok produk tersisa '.$product->stock.' unit.'
+                        : 'Stok '.$product->name.' tersisa '.$product->stock.' unit.';
+                    throw ValidationException::withMessages([$stockErrorKey => $message]);
+                }
+
+                if ($quantity > self::MAX_TRANSACTION_QUANTITY - $totalQuantity) {
+                    throw ValidationException::withMessages([
+                        $stockErrorKey => 'Jumlah seluruh produk terlalu besar untuk diproses.',
+                    ]);
+                }
+
+                $unitPrice = $product->price;
+
+                if ($unitPrice > 0 && $quantity > intdiv(PHP_INT_MAX, $unitPrice)) {
+                    throw ValidationException::withMessages([
+                        $stockErrorKey => 'Jumlah pembelian menghasilkan total harga yang terlalu besar.',
+                    ]);
+                }
+
+                $lineTotal = $unitPrice * $quantity;
+
+                if ($lineTotal > PHP_INT_MAX - $totalAmount) {
+                    throw ValidationException::withMessages([
+                        $stockErrorKey => 'Total harga pesanan terlalu besar untuk diproses.',
+                    ]);
+                }
+
+                $orderLines[] = [
+                    'product' => $product,
+                    'quantity' => $quantity,
+                    'unit_price' => $unitPrice,
+                    'total_amount' => $lineTotal,
+                ];
+                $totalQuantity += $quantity;
+                $totalAmount += $lineTotal;
             }
 
+            $usingNewAddress = $validated['address_mode'] === 'new';
             $currentCustomer = User::query()
                 ->lockForUpdate()
                 ->findOrFail($customer->getKey());
@@ -154,18 +275,22 @@ class OrderCheckoutController extends Controller
                 $address = $this->shippingAddress($savedAddress);
             }
 
-            $isQris = $paymentMethod === Transaction::PAYMENT_METHOD_QRIS;
+            $firstLine = $orderLines[0];
+            $firstProduct = $firstLine['product'];
+            $isQris = $validated['payment_method'] === Transaction::PAYMENT_METHOD_QRIS;
             $transaction = Transaction::query()->create([
                 'user_id' => $currentCustomer->getKey(),
                 'customer_name' => $currentCustomer->name,
                 'customer_email' => $currentCustomer->email,
-                'product_id' => $currentProduct->getKey(),
-                'product_name' => $currentProduct->name,
-                'quantity' => $quantity,
-                'unit_price' => $unitPrice,
-                'total_amount' => $unitPrice * $quantity,
+                'product_id' => $firstProduct->getKey(),
+                'product_name' => \count($orderLines) === 1
+                    ? $firstProduct->name
+                    : 'Pesanan beberapa produk',
+                'quantity' => $totalQuantity,
+                'unit_price' => $firstLine['unit_price'],
+                'total_amount' => $totalAmount,
                 'status' => $isQris ? Transaction::STATUS_AWAITING_PAYMENT : Transaction::STATUS_PENDING,
-                'payment_method' => $paymentMethod,
+                'payment_method' => $validated['payment_method'],
                 'payment_status' => $isQris
                     ? Transaction::PAYMENT_STATUS_AWAITING
                     : Transaction::PAYMENT_STATUS_DUE_ON_DELIVERY,
@@ -180,6 +305,17 @@ class OrderCheckoutController extends Controller
                 'shipping_label' => $address['address_label'],
             ]);
 
+            foreach ($orderLines as $line) {
+                $transaction->items()->create([
+                    'product_id' => $line['product']->getKey(),
+                    'product_name' => $line['product']->name,
+                    'quantity' => $line['quantity'],
+                    'unit_price' => $line['unit_price'],
+                    'total_amount' => $line['total_amount'],
+                ]);
+                $line['product']->decrement('stock', $line['quantity']);
+            }
+
             $transaction->histories()->create([
                 'status' => $transaction->status,
                 'title' => $isQris ? 'Menunggu pembayaran QRIS' : 'Pesanan diterima',
@@ -188,11 +324,27 @@ class OrderCheckoutController extends Controller
                     : 'Pesanan COD diterima dan siap diproses oleh admin.',
             ]);
 
-            $currentProduct->decrement('stock', $quantity);
-
             return $transaction;
         });
+    }
 
+    /**
+     * @param  array<string, mixed>  $validated
+     */
+    private function assertQrisAvailable(array $validated): void
+    {
+        if (
+            $validated['payment_method'] === Transaction::PAYMENT_METHOD_QRIS
+            && $this->qrisImagePath() === null
+        ) {
+            throw ValidationException::withMessages([
+                'payment_method' => 'Pembayaran QRIS belum tersedia karena QR merchant belum dikonfigurasi.',
+            ]);
+        }
+    }
+
+    private function redirectToTransaction(Transaction $transaction, string $paymentMethod): RedirectResponse
+    {
         return redirect()
             ->route('transactions.show', $transaction)
             ->with('status', $paymentMethod === Transaction::PAYMENT_METHOD_QRIS
@@ -232,7 +384,7 @@ class OrderCheckoutController extends Controller
     {
         $imagePath = config('payment.qris_image');
 
-        if (! is_string($imagePath) || $imagePath === '' || ! is_file(public_path($imagePath))) {
+        if (! \is_string($imagePath) || $imagePath === '' || ! is_file(public_path($imagePath))) {
             return null;
         }
 

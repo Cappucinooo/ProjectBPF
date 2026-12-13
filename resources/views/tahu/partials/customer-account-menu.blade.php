@@ -13,6 +13,7 @@
     </summary>
     <nav class="customer-account-menu-panel" aria-label="Menu akun">
         <a href="{{ route('profile.edit') }}">Akun Saya</a>
+        <a href="{{ route('cart.index') }}">Keranjang</a>
         <a href="{{ route('transactions.mine') }}">Pesanan Saya</a>
         <form method="POST" action="{{ route('logout') }}">
             @csrf

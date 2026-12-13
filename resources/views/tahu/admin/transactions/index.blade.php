@@ -103,9 +103,26 @@
                                 <span class="d-block fw-semibold">{{ $transaction->customer_name }}</span>
                                 <span class="small text-gray-500">{{ $transaction->customer_email }}</span>
                             </td>
-                            <td>{{ $transaction->product_name }}</td>
+                            <td>
+                                @forelse ($transaction->items as $item)
+                                    <span class="d-block">
+                                        {{ $item->product_name }} × {{ $item->quantity }}
+                                        <span class="small text-gray-500">
+                                            (Rp{{ number_format($item->unit_price, 0, ',', '.') }}/unit)
+                                        </span>
+                                    </span>
+                                @empty
+                                    {{ $transaction->product_name }}
+                                @endforelse
+                            </td>
                             <td>{{ $transaction->quantity }} unit</td>
-                            <td>Rp{{ number_format($transaction->unit_price, 0, ',', '.') }}</td>
+                            <td>
+                                @if ($transaction->items->count() > 1)
+                                    Beragam
+                                @else
+                                    Rp{{ number_format($transaction->items->first()?->unit_price ?? $transaction->unit_price, 0, ',', '.') }}
+                                @endif
+                            </td>
                             <td class="fw-semibold">Rp{{ number_format($transaction->total_amount, 0, ',', '.') }}</td>
                             <td>
                                 <span class="d-block fw-semibold">

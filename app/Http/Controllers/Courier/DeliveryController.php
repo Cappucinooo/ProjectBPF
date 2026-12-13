@@ -30,7 +30,7 @@ class DeliveryController extends Controller
                     DeliveryAssignment::STATUS_PENDING,
                     DeliveryAssignment::STATUS_ACCEPTED,
                 ])
-                ->with('transaction')
+                ->with('transaction.items')
                 ->orderByDesc('created_at')
                 ->orderByDesc('id')
                 ->paginate(10),

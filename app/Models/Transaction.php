@@ -86,6 +86,17 @@ class Transaction extends Model
     }
 
     /**
+     * Get the products included in the transaction.
+     */
+    public function items(): HasMany
+    {
+        $items = $this->hasMany(TransactionItem::class);
+        $items->orderBy('id');
+
+        return $items;
+    }
+
+    /**
      * Get the status history for the transaction.
      */
     public function histories(): HasMany

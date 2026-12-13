@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Admin\TransactionController as AdminTransactionController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Courier\DeliveryController as CourierDeliveryController;
+use App\Http\Controllers\Customer\CartController as CustomerCartController;
 use App\Http\Controllers\Customer\OrderCheckoutController;
 use App\Http\Controllers\Customer\ProfileController as CustomerProfileController;
 use App\Http\Controllers\Customer\TransactionController as CustomerTransactionController;
@@ -15,6 +16,14 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [ProductController::class, 'index'])->name('products.index');
 Route::get('/produk/{product}', [ProductController::class, 'show'])->name('products.show');
 Route::middleware(['auth', 'can:purchase-products'])->group(function (): void {
+    Route::get('/keranjang', [CustomerCartController::class, 'index'])->name('cart.index');
+    Route::post('/keranjang/produk/{product}', [CustomerCartController::class, 'store'])->name('cart.store');
+    Route::patch('/keranjang/produk/{product}', [CustomerCartController::class, 'update'])->name('cart.update');
+    Route::delete('/keranjang/produk/{product}', [CustomerCartController::class, 'destroy'])->name('cart.destroy');
+    Route::get('/keranjang/checkout', [OrderCheckoutController::class, 'checkoutCart'])
+        ->name('cart.checkout');
+    Route::post('/keranjang/checkout', [OrderCheckoutController::class, 'storeCart'])
+        ->name('cart.checkout.store');
     Route::get('/produk/{product}/checkout', [OrderCheckoutController::class, 'checkout'])
         ->name('transactions.checkout');
     Route::post('/produk/{product}/purchase', [OrderCheckoutController::class, 'store'])

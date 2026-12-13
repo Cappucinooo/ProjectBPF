@@ -28,7 +28,7 @@ class TransactionController extends Controller
         return view('tahu.customer.transactions.index', [
             'transactions' => $customer->transactions()
                 ->select('transactions.*')
-                ->with('returnRequest')
+                ->with(['items', 'returnRequest'])
                 ->selectSub(
                     DB::table('transactions as previous_orders')
                         ->selectRaw('COUNT(*)')
@@ -51,7 +51,7 @@ class TransactionController extends Controller
             ->count();
 
         return view('tahu.customer.transactions.show', [
-            'transaction' => $transaction->load(['histories', 'returnRequest']),
+            'transaction' => $transaction->load(['histories', 'items', 'returnRequest']),
             'customerOrderNumber' => $customerOrderNumber,
             'qrisImagePath' => $this->qrisImagePath(),
         ]);
@@ -233,7 +233,23 @@ class TransactionController extends Controller
                 ]);
             }
 
-            if ($currentTransaction->product_id !== null) {
+            $items = $currentTransaction->items()
+                ->whereNotNull('product_id')
+                ->orderBy('product_id')
+                ->get();
+
+            if ($items->isNotEmpty()) {
+                foreach ($items->groupBy('product_id') as $productId => $productItems) {
+                    $product = Product::query()
+                        ->whereKey($productId)
+                        ->lockForUpdate()
+                        ->first();
+
+                    if ($product instanceof Product) {
+                        $product->increment('stock', $productItems->sum('quantity'));
+                    }
+                }
+            } elseif ($currentTransaction->product_id !== null) {
                 Product::query()
                     ->whereKey($currentTransaction->product_id)
                     ->lockForUpdate()

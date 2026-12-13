@@ -253,9 +253,11 @@ class PurchaseTest extends TestCase
         $this->actingAs($customer)
             ->get(route('products.show', $product))
             ->assertOk()
-            ->assertSee('action="'.route('transactions.checkout', $product).'"', false)
+            ->assertSee('formaction="'.route('transactions.checkout', $product).'"', false)
+            ->assertSee('action="'.route('cart.store', $product).'"', false)
             ->assertSee('name="quantity"', false)
-            ->assertSee('Beli langsung');
+            ->assertSee('Beli langsung')
+            ->assertSee('Masukkan ke Keranjang');
     }
 
     public function test_guest_cannot_purchase_a_product(): void

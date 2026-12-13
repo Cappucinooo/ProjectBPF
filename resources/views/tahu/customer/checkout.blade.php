@@ -117,16 +117,20 @@
         <div class="mb-4">
             <p class="text-uppercase fw-bold small mb-2" style="color: #81463c;">Selesaikan pesanan</p>
             <h1 class="checkout-title h2 fw-bolder mb-1">Checkout</h1>
-            <p class="checkout-description mb-0">Pastikan alamat dan metode pembayaran Anda sudah benar.</p>
+            <p class="checkout-description mb-0">
+                {{ $isCart ? 'Periksa semua produk dan total pesanan sebelum melanjutkan.' : 'Pastikan alamat dan metode pembayaran Anda sudah benar.' }}
+            </p>
         </div>
 
         @if ($errors->any())
             <div class="alert alert-danger" role="alert">{{ $errors->first() }}</div>
         @endif
 
-        <form method="POST" action="{{ route('transactions.store', $product) }}" id="checkout-form">
+        <form method="POST" action="{{ $checkoutAction }}" id="checkout-form">
             @csrf
-            <input type="hidden" name="quantity" value="{{ $quantity }}">
+            @unless ($isCart)
+                <input type="hidden" name="quantity" value="{{ $items->first()['quantity'] }}">
+            @endunless
 
             <div class="row g-4">
                 <div class="col-12 col-lg-7">
@@ -314,21 +318,33 @@
                     <section class="card border-0 shadow-sm">
                         <div class="card-body p-3 p-md-4">
                             <h2 class="checkout-section-title h5 fw-bold mb-3">Ringkasan pesanan</h2>
-                            <div class="d-flex justify-content-between gap-3 mb-2">
-                                <span>{{ $product->name }} × {{ $quantity }}</span>
-                                <span>Rp{{ number_format($product->price * $quantity, 0, ',', '.') }}</span>
-                            </div>
+                            @foreach ($items as $item)
+                                <div class="d-flex justify-content-between gap-3 mb-2">
+                                    <span>
+                                        {{ $item['product']->name }} × {{ $item['quantity'] }}
+                                        <span class="checkout-help small d-block">
+                                            Rp{{ number_format($item['product']->price, 0, ',', '.') }} per unit
+                                        </span>
+                                        @if ($item['quantity'] > $item['product']->stock)
+                                            <span class="text-danger small d-block">
+                                                Stok tersedia {{ $item['product']->stock }} unit.
+                                            </span>
+                                        @endif
+                                    </span>
+                                    <span>Rp{{ number_format($item['line_total'], 0, ',', '.') }}</span>
+                                </div>
+                            @endforeach
                             <hr>
                             <div class="d-flex justify-content-between gap-3 fw-bold">
                                 <span>Total</span>
-                                <span>Rp{{ number_format($product->price * $quantity, 0, ',', '.') }}</span>
+                                <span>Rp{{ number_format($subtotal, 0, ',', '.') }}</span>
                             </div>
                             <button id="checkout-submit" class="btn btn-primary w-100 mt-4 checkout-submit"
-                                type="submit">
+                                type="submit" @disabled($cartStockIssues->isNotEmpty())>
                                 Buat pesanan
                             </button>
-                            <a class="btn btn-link w-100 mt-2" href="{{ route('products.show', $product) }}">
-                                Kembali ke produk
+                            <a class="btn btn-link w-100 mt-2" href="{{ $backUrl }}">
+                                {{ $isCart ? 'Kembali ke keranjang' : 'Kembali ke produk' }}
                             </a>
                         </div>
                     </section>
