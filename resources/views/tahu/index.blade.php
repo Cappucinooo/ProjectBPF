@@ -247,7 +247,7 @@
             box-shadow: 0 .12rem .3rem rgba(41, 55, 64, .18);
         }
 
-        .hero-selected-product {
+            .hero-selected-product {
             margin: 0 0 .35rem;
             font-size: clamp(1.1rem, 2vw, 1.45rem);
             font-weight: 700;
