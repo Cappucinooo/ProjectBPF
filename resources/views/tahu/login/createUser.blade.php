@@ -2,7 +2,7 @@
 
 @section('title', 'Daftar akun')
 @section('heading', 'Buat akun Anda')
-@section('description', 'Isi detail berikut untuk membuat akun pelanggan.')
+@section('description', 'Isi detail berikut dan pilih jenis akun yang Anda gunakan.')
 
 @section('content')
     @if ($errors->any())
@@ -110,6 +110,29 @@
                 </button>
             </div>
         </div>
+
+        <fieldset class="auth-field" style="border: 0; padding: 0;">
+            <legend class="auth-label">Daftar sebagai</legend>
+            <div class="auth-role-options">
+                <label class="auth-role-option">
+                    <input type="radio" name="role" value="{{ \App\Models\User::ROLE_CUSTOMER }}"
+                        @checked(old('role', \App\Models\User::ROLE_CUSTOMER) === \App\Models\User::ROLE_CUSTOMER)>
+                    <span class="auth-role-card">
+                        <strong>Pelanggan</strong>
+                    </span>
+                </label>
+                <label class="auth-role-option">
+                    <input type="radio" name="role" value="{{ \App\Models\User::ROLE_PARTNER }}"
+                        @checked(old('role') === \App\Models\User::ROLE_PARTNER)>
+                    <span class="auth-role-card">
+                        <strong>Mitra Kedai</strong>
+                    </span>
+                </label>
+            </div>
+            @error('role')
+                <span class="auth-invalid">{{ $message }}</span>
+            @enderror
+        </fieldset>
 
         <button type="submit" class="auth-submit">Buat akun</button>
     </form>

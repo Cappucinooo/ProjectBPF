@@ -202,7 +202,7 @@
 
         .purchase-panel h2 {
             margin: 0 0 .9rem;
-            font-size: 1rem;
+            font-size: .82rem;
             font-weight: 600;
         }
 
@@ -233,6 +233,26 @@
             margin: .8rem 0 .4rem;
             font-size: .8rem;
             font-weight: 600;
+        }
+
+        .purchase-panel fieldset,
+        .purchase-panel fieldset legend,
+        .purchase-panel fieldset label,
+        .purchase-panel #bulk-order-fields label,
+        .purchase-panel #bulk-order-fields input,
+        .purchase-panel #bulk-order-fields textarea {
+            font-family: inherit;
+            font-size: .82rem;
+        }
+
+        .purchase-panel fieldset legend {
+            margin-bottom: .5rem;
+            font-weight: 600;
+        }
+
+        .purchase-panel fieldset label {
+            line-height: 1.35;
+            font-weight: 500;
         }
 
         .quantity-control {
@@ -445,7 +465,20 @@
                     </div>
                     <div>
                         <dt>Stok</dt>
-                        <dd>{{ $product->stock }} unit</dd>
+                        <dd>
+                            {{ $product->stock }} unit
+                            @if ($product->stock === 0)
+                                · Habis
+                            @elseif ($product->stock <= $product->limited_stock_threshold)
+                                · Terbatas
+                            @else
+                                · Tersedia
+                            @endif
+                        </dd>
+                    </div>
+                    <div>
+                        <dt>Pembaruan stok</dt>
+                        <dd>{{ $product->updated_at?->locale('id')->diffForHumans() ?? 'Belum tersedia' }}</dd>
                     </div>
                 </dl>
             </section>
@@ -469,6 +502,29 @@
                             step="1" value="{{ old('quantity', 1) }}" inputmode="numeric" @disabled($product->stock < 1)>
                         <button type="button" data-quantity-step="1" aria-label="Tambah jumlah"
                             @disabled($product->stock < 1)>+</button>
+                    </div>
+
+                    <fieldset class="mt-3 mb-2">
+                        <legend class="form-label fw-semibold mb-2">Jenis pemesanan</legend>
+                        <label class="d-flex gap-2 align-items-center mb-2">
+                            <input type="radio" name="order_type" value="retail"
+                                @checked(old('order_type', 'retail') === 'retail')>
+                            <span>Beli eceran</span>
+                        </label>
+                        <label class="d-flex gap-2 align-items-center">
+                            <input type="radio" name="order_type" value="bulk"
+                                @checked(old('order_type') === 'bulk')>
+                            <span>Pesan jumlah besar (minimal 10 unit)</span>
+                        </label>
+                    </fieldset>
+                    <div id="bulk-order-fields" class="d-none">
+                        <label class="form-label fw-semibold" for="bulk_requested_date">Tanggal yang diinginkan</label>
+                        <input id="bulk_requested_date" name="bulk_requested_date" type="date"
+                            value="{{ old('bulk_requested_date') }}" min="{{ now()->toDateString() }}"
+                            class="form-control mb-2">
+                        <label class="form-label fw-semibold" for="bulk_notes">Catatan kebutuhan</label>
+                        <textarea id="bulk_notes" name="bulk_notes" rows="2" maxlength="1000"
+                            class="form-control">{{ old('bulk_notes') }}</textarea>
                     </div>
 
                     @error('quantity')
@@ -510,25 +566,46 @@
     <script>
         const quantityInput = document.querySelector('#product-quantity');
         const quantityStepButtons = document.querySelectorAll('[data-quantity-step]');
+        const bulkFields = document.querySelector('#bulk-order-fields');
+        const orderTypeOptions = document.querySelectorAll('input[name="order_type"]');
+
+        function syncOrderType() {
+            const isBulk = document.querySelector('input[name="order_type"]:checked')?.value === 'bulk';
+            bulkFields.classList.toggle('d-none', !isBulk);
+            quantityInput.min = isBulk ? '10' : '1';
+
+            if (isBulk && (!Number.isInteger(Number(quantityInput.value)) || Number(quantityInput.value) < 10)) {
+                quantityInput.value = '10';
+            }
+        }
 
         quantityStepButtons.forEach((button) => {
             button.addEventListener('click', () => {
                 const currentQuantity = Number.parseInt(quantityInput.value, 10) || 1;
                 const step = Number.parseInt(button.dataset.quantityStep, 10);
                 const maximumQuantity = Number.parseInt(quantityInput.max, 10);
+                const minimumQuantity = Number.parseInt(quantityInput.min, 10) || 1;
 
-                quantityInput.value = String(Math.min(maximumQuantity, Math.max(1, currentQuantity + step)));
+                quantityInput.value = String(Math.min(maximumQuantity, Math.max(minimumQuantity, currentQuantity + step)));
             });
         });
 
         quantityInput.addEventListener('change', () => {
             const quantity = Number.parseInt(quantityInput.value, 10);
             const maximumQuantity = Number.parseInt(quantityInput.max, 10);
+            const minimumQuantity = Number.parseInt(quantityInput.min, 10) || 1;
 
             quantityInput.value = String(
-                Math.min(maximumQuantity, Number.isInteger(quantity) && quantity > 0 ? quantity : 1)
+                Math.min(maximumQuantity, Number.isInteger(quantity) && quantity >= minimumQuantity
+                    ? quantity
+                    : minimumQuantity)
             );
         });
+
+        orderTypeOptions.forEach((option) => {
+            option.addEventListener('change', syncOrderType);
+        });
+        syncOrderType();
 
     </script>
 </body>

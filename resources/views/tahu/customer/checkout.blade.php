@@ -97,6 +97,10 @@
             min-width: 190px;
         }
 
+        .checkout-summary {
+            width: 100%;
+        }
+
         @media (max-width: 575.98px) {
             .checkout-address-fields {
                 grid-template-columns: 1fr;
@@ -130,6 +134,7 @@
             @csrf
             @unless ($isCart)
                 <input type="hidden" name="quantity" value="{{ $items->first()['quantity'] }}">
+                <input type="hidden" name="order_type" value="{{ $orderType }}">
             @endunless
 
             <div class="row g-4">
@@ -277,7 +282,31 @@
                         </div>
                     </section>
 
-                    <section class="card border-0 shadow-sm" aria-labelledby="payment-title">
+                    @if (! $isPartner)
+                        <section class="card border-0 shadow-sm mt-4" aria-labelledby="distance-title">
+                            <div class="card-body p-3 p-md-4">
+                                <h2 id="distance-title" class="checkout-section-title h5 fw-bold mb-2">
+                                    Jarak pengantaran
+                                </h2>
+                                <p class="checkout-help small mb-3">
+                                    Ongkir dihitung dari jarak alamat tujuan: 0–4 km Rp10.000, 5–6 km Rp15.000, dan 7–10 km Rp22.000.
+                                </p>
+                                <label class="checkout-label form-label" for="distance_km">Jarak dari Toko (km)</label>
+                                <input id="distance_km" name="distance_km" type="number"
+                                    value="{{ old('distance_km', '') }}" min="0" max="10" step="0.1"
+                                    inputmode="decimal" class="form-control" required>
+                                @error('distance_km')
+                                    <div class="text-danger small mt-2">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        </section>
+                    @else
+                        <div class="alert alert-light border mt-4 mb-0" role="status">
+                            Akun mitra tidak dikenakan biaya pengantaran.
+                        </div>
+                    @endif
+
+                    <section class="card border-0 shadow-sm mt-4" aria-labelledby="payment-title">
                         <div class="card-body p-3 p-md-4">
                             <h2 id="payment-title" class="checkout-section-title h5 fw-bold mb-3">
                                 Metode pembayaran
@@ -312,10 +341,37 @@
                             </label>
                         </div>
                     </section>
+                    @if ($orderType === 'bulk')
+                        <section class="card border-0 shadow-sm mt-4" aria-labelledby="bulk-title">
+                            <div class="card-body p-3 p-md-4">
+                                <h2 id="bulk-title" class="checkout-section-title h5 fw-bold mb-2">
+                                    Detail pesanan jumlah besar
+                                </h2>
+                                <p class="checkout-help small mb-3">
+                                    Pesanan ini ditandai sebagai kebutuhan jumlah besar. Admin dapat meninjau tanggal permintaan sebelum diproses.
+                                </p>
+                                <div class="row g-3">
+                                    <div class="col-md-5">
+                                        <label class="checkout-label form-label" for="bulk_requested_date">Tanggal yang diinginkan</label>
+                                        <input id="bulk_requested_date" name="bulk_requested_date" type="date"
+                                            value="{{ old('bulk_requested_date', $bulkRequestedDate) }}"
+                                            min="{{ now()->toDateString() }}" class="form-control">
+                                    </div>
+                                    <div class="col-md-7">
+                                        <label class="checkout-label form-label" for="bulk_notes">Catatan kebutuhan</label>
+                                        <textarea id="bulk_notes" name="bulk_notes" rows="2" maxlength="1000"
+                                            class="form-control"
+                                            placeholder="Contoh: untuk acara desa atau pembelian toko">{{ old('bulk_notes', $bulkNotes) }}</textarea>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+                    @endif
+
                 </div>
 
                 <div class="col-12 col-lg-5">
-                    <section class="card border-0 shadow-sm">
+                    <section class="card border-0 shadow-sm checkout-summary">
                         <div class="card-body p-3 p-md-4">
                             <h2 class="checkout-section-title h5 fw-bold mb-3">Ringkasan pesanan</h2>
                             @foreach ($items as $item)
@@ -335,9 +391,19 @@
                                 </div>
                             @endforeach
                             <hr>
+                            <div class="d-flex justify-content-between gap-3 mb-2">
+                                <span>Subtotal</span>
+                                <span>Rp{{ number_format($subtotal, 0, ',', '.') }}</span>
+                            </div>
+                            @if (! $isPartner)
+                                <div class="d-flex justify-content-between gap-3 mb-2">
+                                    <span>Biaya pengantaran</span>
+                                    <span id="delivery-fee">Rp0</span>
+                                </div>
+                            @endif
                             <div class="d-flex justify-content-between gap-3 fw-bold">
                                 <span>Total</span>
-                                <span>Rp{{ number_format($subtotal, 0, ',', '.') }}</span>
+                                <span id="checkout-total">Rp{{ number_format($subtotal, 0, ',', '.') }}</span>
                             </div>
                             <button id="checkout-submit" class="btn btn-primary w-100 mt-4 checkout-submit"
                                 type="submit" @disabled($cartStockIssues->isNotEmpty())>
@@ -368,6 +434,36 @@
         const locationEndpoint = 'https://www.emsifa.com/api-wilayah-indonesia/api';
         let locationsLoaded = false;
         let locationsLoading = false;
+        const checkoutSubtotal = {{ (int) $subtotal }};
+
+        @if (! $isPartner)
+        const distanceInput = document.querySelector('#distance_km');
+        const deliveryFeeElement = document.querySelector('#delivery-fee');
+        const checkoutTotalElement = document.querySelector('#checkout-total');
+
+        function formatRupiah(amount) {
+            return `Rp${amount.toLocaleString('id-ID')}`;
+        }
+
+        function calculateDeliveryFee(distance) {
+            if (distance <= 4) return 10000;
+            if (distance <= 6) return 15000;
+            if (distance <= 10) return 22000;
+            return 0;
+        }
+
+        function updateDeliverySummary() {
+            const distance = Number.parseFloat(distanceInput.value);
+            const deliveryFee = Number.isFinite(distance) && distance >= 0
+                ? calculateDeliveryFee(distance)
+                : 0;
+            deliveryFeeElement.textContent = formatRupiah(deliveryFee);
+            checkoutTotalElement.textContent = formatRupiah(checkoutSubtotal + deliveryFee);
+        }
+
+        distanceInput.addEventListener('input', updateDeliverySummary);
+        updateDeliverySummary();
+        @endif
 
         function setOptions(select, rows, selectedValue, placeholder) {
             select.replaceChildren(new Option(placeholder, ''));

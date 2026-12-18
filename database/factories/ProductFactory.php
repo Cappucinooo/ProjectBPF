@@ -20,6 +20,7 @@ class ProductFactory extends Factory
         return [
             'name' => fake()->words(2, true),
             'stock' => fake()->numberBetween(0, 100),
+            'limited_stock_threshold' => 10,
             'price' => fake()->numberBetween(1000, 100000),
             'image_path' => 'products/example.jpg',
         ];

@@ -7,6 +7,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 
 class UserController extends Controller
 {
@@ -27,12 +28,28 @@ class UserController extends Controller
             'username' => ['required', 'string', 'max:255', 'unique:user,username'],
             'email' => ['required', 'email', 'max:255', 'unique:user,email'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
+            'role' => ['required', Rule::in([
+                User::ROLE_CUSTOMER,
+                User::ROLE_PARTNER,
+            ])],
         ]);
 
         $user = User::create([
-            ...$validated,
-            'role' => User::ROLE_CUSTOMER,
+            'name' => $validated['name'],
+            'username' => $validated['username'],
+            'email' => $validated['email'],
+            'password' => $validated['password'],
+            'role' => $validated['role'],
+            'partner_status' => $validated['role'] === User::ROLE_PARTNER
+                ? User::PARTNER_STATUS_PENDING
+                : null,
         ]);
+
+        if ($validated['role'] === User::ROLE_PARTNER) {
+            return redirect()
+                ->route('login.index')
+                ->with('status', 'Pendaftaran mitra terkirim. Akun Anda menunggu persetujuan admin sebelum dapat digunakan.');
+        }
 
         Auth::login($user);
         $request->session()->regenerate();

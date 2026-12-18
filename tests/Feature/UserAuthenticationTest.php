@@ -18,7 +18,7 @@ class UserAuthenticationTest extends TestCase
             'email' => 'tahu@example.com',
             'password' => 'password123',
             'password_confirmation' => 'password123',
-            'role' => User::ROLE_ADMINISTRATOR,
+            'role' => User::ROLE_CUSTOMER,
         ]);
 
         $response->assertRedirect(route('products.index'));
@@ -32,12 +32,54 @@ class UserAuthenticationTest extends TestCase
         $this->assertNotSame('password123', User::query()->where('email', 'tahu@example.com')->value('password'));
     }
 
-    public function test_public_registration_form_does_not_offer_role_selection(): void
+    public function test_public_registration_can_create_a_partner_account(): void
+    {
+        $response = $this->post(route('login.store'), [
+            'name' => 'Mitra Tahu',
+            'username' => 'mitra-tahu',
+            'email' => 'mitra@example.com',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+            'role' => User::ROLE_PARTNER,
+        ]);
+
+        $response->assertRedirect(route('login.index'))
+            ->assertSessionHas('status');
+        $this->assertDatabaseHas('user', [
+            'email' => 'mitra@example.com',
+            'role' => User::ROLE_PARTNER,
+            'partner_status' => User::PARTNER_STATUS_PENDING,
+        ]);
+        $this->assertGuest();
+    }
+
+    public function test_public_registration_rejects_privileged_roles(): void
+    {
+        $this->post(route('login.store'), [
+            'name' => 'Admin Palsu',
+            'username' => 'admin-palsu',
+            'email' => 'admin-palsu@example.com',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+            'role' => User::ROLE_ADMINISTRATOR,
+        ])
+            ->assertSessionHasErrors(['role']);
+
+        $this->assertDatabaseMissing('user', [
+            'email' => 'admin-palsu@example.com',
+        ]);
+    }
+
+    public function test_public_registration_form_offers_customer_and_partner_roles(): void
     {
         $response = $this->get(route('login.create'));
 
         $response->assertOk()
-            ->assertDontSee('name="role"', false);
+            ->assertSee('name="role"', false)
+            ->assertSee(User::ROLE_CUSTOMER)
+            ->assertSee(User::ROLE_PARTNER)
+            ->assertDontSee(User::ROLE_ADMINISTRATOR)
+            ->assertDontSee(User::ROLE_COURIER);
     }
 
     public function test_login_and_registration_pages_render_without_site_navigation_or_footer(): void

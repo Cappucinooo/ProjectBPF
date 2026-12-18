@@ -60,12 +60,13 @@ class CartTest extends TestCase
             'address_mode' => 'saved',
             'address_id' => $address->id,
             'payment_method' => Transaction::PAYMENT_METHOD_COD,
+            'distance_km' => 3,
         ])->assertRedirect(route('transactions.show', 1));
 
         $transaction = Transaction::query()->with('items')->firstOrFail();
         $this->assertSame(2, $transaction->items->count());
         $this->assertSame(5, $transaction->quantity);
-        $this->assertSame(48000, $transaction->total_amount);
+        $this->assertSame(58000, $transaction->total_amount);
         $this->assertSame('Pesanan beberapa produk', $transaction->product_name);
         $this->assertDatabaseHas('transaction_items', [
             'transaction_id' => $transaction->id,
@@ -133,6 +134,7 @@ class CartTest extends TestCase
             'address_mode' => 'saved',
             'address_id' => $address->id,
             'payment_method' => Transaction::PAYMENT_METHOD_COD,
+            'distance_km' => 3,
         ])->assertSessionHasErrors([
             'items' => 'Stok '.$product->name.' tersisa 3 unit.',
         ]);

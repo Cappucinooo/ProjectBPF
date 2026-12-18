@@ -75,6 +75,36 @@ class TransactionController extends Controller
             ->with('status', 'Pembayaran QRIS transaksi #'.$transaction->getKey().' berhasil dikonfirmasi.');
     }
 
+    public function settleConsignment(Transaction $transaction): RedirectResponse
+    {
+        DB::transaction(function () use ($transaction): void {
+            $current = Transaction::query()
+                ->lockForUpdate()
+                ->findOrFail($transaction->getKey());
+
+            if (
+                $current->payment_method !== Transaction::PAYMENT_METHOD_CONSIGNMENT
+                || $current->consignment_reported_at === null
+            ) {
+                throw ValidationException::withMessages([
+                    'transaction' => 'Laporan penjualan titipan belum tersedia untuk dikonfirmasi.',
+                ]);
+            }
+
+            $current->payment_status = Transaction::PAYMENT_STATUS_PAID;
+            $current->payment_verified_at = now();
+            $current->consignment_settled_at = now();
+            $current->save();
+            $current->histories()->create([
+                'status' => $current->status,
+                'title' => 'Pembayaran titipan dikonfirmasi',
+                'description' => 'Admin mengonfirmasi pembayaran dari penjualan titipan sebesar Rp'.number_format($current->consignment_sales_amount, 0, ',', '.').'.',
+            ]);
+        });
+
+        return back()->with('status', 'Pembayaran titipan transaksi #'.$transaction->getKey().' berhasil dikonfirmasi.');
+    }
+
     public function rejectPayment(Transaction $transaction): RedirectResponse
     {
         $proofPath = DB::transaction(function () use ($transaction): ?string {

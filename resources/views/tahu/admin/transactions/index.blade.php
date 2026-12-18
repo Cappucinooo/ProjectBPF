@@ -126,7 +126,11 @@
                             <td class="fw-semibold">Rp{{ number_format($transaction->total_amount, 0, ',', '.') }}</td>
                             <td>
                                 <span class="d-block fw-semibold">
-                                    {{ $transaction->payment_method === \App\Models\Transaction::PAYMENT_METHOD_QRIS ? 'QRIS' : 'COD' }}
+                                    @if ($transaction->payment_method === \App\Models\Transaction::PAYMENT_METHOD_QRIS)
+                                        QRIS
+                                    @else
+                                        COD
+                                    @endif
                                 </span>
                                 <span class="small text-gray-500">
                                     @if ($transaction->payment_status === \App\Models\Transaction::PAYMENT_STATUS_PAID)

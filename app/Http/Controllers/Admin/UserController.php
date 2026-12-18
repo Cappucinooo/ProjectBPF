@@ -39,11 +39,17 @@ class UserController extends Controller
                 User::ROLE_ADMINISTRATOR,
                 User::ROLE_CUSTOMER,
                 User::ROLE_COURIER,
+                User::ROLE_PARTNER,
             ])],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ]);
 
-        User::create($validated);
+        User::create([
+            ...$validated,
+            'partner_status' => $validated['role'] === User::ROLE_PARTNER
+                ? User::PARTNER_STATUS_APPROVED
+                : null,
+        ]);
 
         return redirect()
             ->route('admin.users.index')
@@ -67,8 +73,14 @@ class UserController extends Controller
                 User::ROLE_ADMINISTRATOR,
                 User::ROLE_CUSTOMER,
                 User::ROLE_COURIER,
+                User::ROLE_PARTNER,
             ])],
             'password' => ['nullable', 'string', 'min:8', 'confirmed'],
+            'partner_status' => ['nullable', Rule::in([
+                User::PARTNER_STATUS_PENDING,
+                User::PARTNER_STATUS_APPROVED,
+                User::PARTNER_STATUS_REJECTED,
+            ])],
         ]);
 
         DB::transaction(function () use ($request, $user, $validated): void {
@@ -104,7 +116,17 @@ class UserController extends Controller
                 }
             }
 
-            $user->fill(Arr::only($validated, ['name', 'username', 'email', 'role']));
+            $user->fill(Arr::only($validated, [
+                'name',
+                'username',
+                'email',
+                'role',
+                'partner_status',
+            ]));
+
+            if ($nextRole !== User::ROLE_PARTNER) {
+                $user->partner_status = null;
+            }
 
             if (filled($validated['password'] ?? null)) {
                 $user->password = $validated['password'];
@@ -116,6 +138,26 @@ class UserController extends Controller
         return redirect()
             ->route('admin.users.index')
             ->with('status', 'Data user berhasil diperbarui.');
+    }
+
+    public function approvePartner(User $user): RedirectResponse
+    {
+        abort_unless($user->isPartner(), 404);
+
+        $user->partner_status = User::PARTNER_STATUS_APPROVED;
+        $user->save();
+
+        return back()->with('status', 'Akun mitra '.$user->name.' berhasil disetujui.');
+    }
+
+    public function rejectPartner(User $user): RedirectResponse
+    {
+        abort_unless($user->isPartner(), 404);
+
+        $user->partner_status = User::PARTNER_STATUS_REJECTED;
+        $user->save();
+
+        return back()->with('status', 'Akun mitra '.$user->name.' ditolak.');
     }
 
     public function destroy(Request $request, User $user): RedirectResponse

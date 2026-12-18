@@ -14,6 +14,30 @@
             @enderror
         </div>
 
+        @if ($isEditing && $user->isPartner())
+            <div class="col-md-6">
+                <label for="partner_status" class="form-label fw-semibold">Status persetujuan mitra</label>
+                <select id="partner_status" name="partner_status"
+                    class="form-select @error('partner_status') is-invalid @enderror">
+                    <option value="{{ \App\Models\User::PARTNER_STATUS_PENDING }}"
+                        @selected(old('partner_status', $user->partner_status) === \App\Models\User::PARTNER_STATUS_PENDING)>
+                        Menunggu persetujuan
+                    </option>
+                    <option value="{{ \App\Models\User::PARTNER_STATUS_APPROVED }}"
+                        @selected(old('partner_status', $user->partner_status) === \App\Models\User::PARTNER_STATUS_APPROVED)>
+                        Disetujui
+                    </option>
+                    <option value="{{ \App\Models\User::PARTNER_STATUS_REJECTED }}"
+                        @selected(old('partner_status', $user->partner_status) === \App\Models\User::PARTNER_STATUS_REJECTED)>
+                        Ditolak
+                    </option>
+                </select>
+                @error('partner_status')
+                    <div class="invalid-feedback">{{ $message }}</div>
+                @enderror
+            </div>
+        @endif
+
         <div class="col-md-6">
             <label for="username" class="form-label fw-semibold">Username</label>
             <input id="username" name="username" type="text" value="{{ old('username', $user->username) }}"
@@ -38,6 +62,10 @@
                 <option value="{{ \App\Models\User::ROLE_CUSTOMER }}"
                     @selected(old('role', $user->role ?: \App\Models\User::ROLE_CUSTOMER) === \App\Models\User::ROLE_CUSTOMER)>
                     Pelanggan
+                </option>
+                <option value="{{ \App\Models\User::ROLE_PARTNER }}"
+                    @selected(old('role', $user->role) === \App\Models\User::ROLE_PARTNER)>
+                    Mitra
                 </option>
                 <option value="{{ \App\Models\User::ROLE_ADMINISTRATOR }}"
                     @selected(old('role', $user->role) === \App\Models\User::ROLE_ADMINISTRATOR)>

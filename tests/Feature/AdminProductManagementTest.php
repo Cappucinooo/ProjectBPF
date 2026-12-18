@@ -50,6 +50,7 @@ class AdminProductManagementTest extends TestCase
             ->assertOk()
             ->assertSee('name="photo"', false)
             ->assertSee('name="stock"', false)
+            ->assertSee('name="limited_stock_threshold"', false)
             ->assertSee('name="price"', false);
     }
 
@@ -63,6 +64,7 @@ class AdminProductManagementTest extends TestCase
         $response = $this->actingAs($administrator)->post(route('admin.products.store'), [
             'name' => 'Tahu Baru',
             'stock' => 28,
+            'limited_stock_threshold' => 8,
             'price' => 22000,
             'photo' => UploadedFile::fake()->image('tahu-baru.png'),
             'image_path' => 'untrusted/path.jpg',
@@ -72,6 +74,7 @@ class AdminProductManagementTest extends TestCase
         $product = Product::query()->where('name', 'Tahu Baru')->firstOrFail();
         $this->assertModelExists($product);
         $this->assertSame(28, $product->stock);
+        $this->assertSame(8, $product->limited_stock_threshold);
         $this->assertSame(22000, $product->price);
         $this->assertStringStartsWith('products/', $product->image_path);
         $this->assertNotSame('untrusted/path.jpg', $product->image_path);
@@ -88,6 +91,7 @@ class AdminProductManagementTest extends TestCase
         $response = $this->actingAs($administrator)->post(route('admin.products.store'), [
             'name' => '',
             'stock' => -1,
+            'limited_stock_threshold' => 0,
             'price' => 'not-a-price',
             'photo' => UploadedFile::fake()->create('payload.txt', 10, 'text/plain'),
         ]);
@@ -95,6 +99,7 @@ class AdminProductManagementTest extends TestCase
         $response->assertSessionHasErrors([
             'name' => __('validation.required', ['attribute' => 'name']),
             'stock' => __('validation.min.numeric', ['attribute' => 'stock', 'min' => 0]),
+            'limited_stock_threshold' => __('validation.min.numeric', ['attribute' => 'limited stock threshold', 'min' => 1]),
             'price' => __('validation.integer', ['attribute' => 'price']),
             'photo' => __('validation.image', ['attribute' => 'photo']),
         ]);
@@ -112,6 +117,7 @@ class AdminProductManagementTest extends TestCase
         $response = $this->actingAs($administrator)->post(route('admin.products.store'), [
             'name' => 'Tahu Kebesaran',
             'stock' => 3,
+            'limited_stock_threshold' => 10,
             'price' => 10000,
             'photo' => UploadedFile::fake()->image('besar.jpg')->size(2049),
         ]);
@@ -134,6 +140,7 @@ class AdminProductManagementTest extends TestCase
         $product = Product::factory()->create([
             'name' => 'Tahu Lama',
             'stock' => 4,
+            'limited_stock_threshold' => 10,
             'price' => 9000,
             'image_path' => $oldPhotoPath,
         ]);
@@ -142,6 +149,7 @@ class AdminProductManagementTest extends TestCase
             ->put(route('admin.products.update', $product), [
                 'name' => 'Tahu Diperbarui',
                 'stock' => 12,
+                'limited_stock_threshold' => 10,
                 'price' => 18000,
             ])
             ->assertRedirect(route('admin.products.index'));
@@ -152,6 +160,7 @@ class AdminProductManagementTest extends TestCase
         $this->put(route('admin.products.update', $product), [
             'name' => 'Tahu Diperbarui',
             'stock' => 12,
+            'limited_stock_threshold' => 10,
             'price' => 18000,
             'photo' => UploadedFile::fake()->image('baru.jpg'),
         ])->assertRedirect(route('admin.products.index'));

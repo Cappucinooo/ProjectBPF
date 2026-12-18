@@ -281,6 +281,35 @@
                             </div>
                         @endforelse
                         <hr>
+                        @if ($transaction->order_type === 'bulk')
+                            <div class="mb-3">
+                                <strong>Pesanan jumlah besar</strong>
+                                @if ($transaction->bulk_requested_date)
+                                    <span class="order-muted small d-block">
+                                        Tanggal: {{ $transaction->bulk_requested_date->locale('id')->translatedFormat('d M Y') }}
+                                    </span>
+                                @endif
+                                @if ($transaction->bulk_notes)
+                                    <span class="order-muted small d-block">{{ $transaction->bulk_notes }}</span>
+                                @endif
+                            </div>
+                        @endif
+                        @if ($transaction->delivery_fee > 0)
+                            <div class="order-summary-row mb-2">
+                                <span>
+                                    Biaya pengantaran
+                                    @if ($transaction->distance_km !== null)
+                                        <span class="order-muted small d-block">{{ number_format((float) $transaction->distance_km, 1, ',', '.') }} km</span>
+                                    @endif
+                                </span>
+                                <span>Rp{{ number_format($transaction->delivery_fee, 0, ',', '.') }}</span>
+                            </div>
+                        @elseif ($transaction->delivery_fee === 0 && $transaction->user?->isPartner())
+                            <div class="order-summary-row mb-2">
+                                <span>Biaya pengantaran mitra</span>
+                                <strong>Gratis</strong>
+                            </div>
+                        @endif
                         <div class="order-summary-row fw-bold mb-3">
                             <span>Total</span>
                             <span>Rp{{ number_format($transaction->total_amount, 0, ',', '.') }}</span>

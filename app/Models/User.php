@@ -17,6 +17,7 @@ use Illuminate\Notifications\Notifiable;
     'email',
     'password',
     'role',
+    'partner_status',
     'phone',
     'profile_photo_path',
     'gender',
@@ -39,6 +40,14 @@ class User extends Authenticatable
     public const ROLE_CUSTOMER = 'Pelanggan';
 
     public const ROLE_COURIER = 'Kurir';
+
+    public const ROLE_PARTNER = 'Mitra';
+
+    public const PARTNER_STATUS_PENDING = 'pending';
+
+    public const PARTNER_STATUS_APPROVED = 'approved';
+
+    public const PARTNER_STATUS_REJECTED = 'rejected';
 
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
@@ -68,6 +77,23 @@ class User extends Authenticatable
     public function isCourier(): bool
     {
         return $this->role === self::ROLE_COURIER;
+    }
+
+    public function isPartner(): bool
+    {
+        return $this->role === self::ROLE_PARTNER;
+    }
+
+    public function isApprovedPartner(): bool
+    {
+        return $this->isPartner()
+            && $this->partner_status === self::PARTNER_STATUS_APPROVED;
+    }
+
+    public function isCustomerOrPartner(): bool
+    {
+        return $this->role === self::ROLE_CUSTOMER
+            || $this->isApprovedPartner();
     }
 
     /**

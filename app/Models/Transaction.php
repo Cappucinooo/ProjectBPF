@@ -17,8 +17,18 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
     'product_id',
     'product_name',
     'quantity',
+    'consignment_sold_quantity',
+    'consignment_remaining_quantity',
+    'consignment_sales_amount',
+    'consignment_settled_at',
+    'consignment_reported_at',
     'unit_price',
     'total_amount',
+    'order_type',
+    'bulk_requested_date',
+    'bulk_notes',
+    'delivery_fee',
+    'distance_km',
     'status',
     'payment_method',
     'payment_status',
@@ -60,11 +70,21 @@ class Transaction extends Model
 
     public const PAYMENT_METHOD_QRIS = 'qris';
 
+    public const PAYMENT_METHOD_CONSIGNMENT = 'consignment';
+
     public const PAYMENT_STATUS_AWAITING = 'awaiting_payment';
 
     public const PAYMENT_STATUS_DUE_ON_DELIVERY = 'due_on_delivery';
 
     public const PAYMENT_STATUS_PAID = 'paid';
+
+    public const PAYMENT_STATUS_DUE_AFTER_SALES = 'due_after_sales';
+
+    public const ORDER_TYPE_RETAIL = 'retail';
+
+    public const ORDER_TYPE_BULK = 'bulk';
+
+    public const ORDER_TYPE_CONSIGNMENT = 'consignment';
 
     /** @use HasFactory<TransactionFactory> */
     use HasFactory;
@@ -140,8 +160,16 @@ class Transaction extends Model
     {
         return [
             'quantity' => 'integer',
+            'consignment_sold_quantity' => 'integer',
+            'consignment_remaining_quantity' => 'integer',
+            'consignment_sales_amount' => 'integer',
+            'consignment_settled_at' => 'datetime',
+            'consignment_reported_at' => 'datetime',
             'unit_price' => 'integer',
             'total_amount' => 'integer',
+            'delivery_fee' => 'integer',
+            'distance_km' => 'decimal:1',
+            'bulk_requested_date' => 'date',
             'payment_verified_at' => 'datetime',
             'shipped_at' => 'datetime',
             'delivered_at' => 'datetime',

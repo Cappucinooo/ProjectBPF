@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\Product;
-use App\Models\User;
 use Illuminate\Contracts\View\View;
 
 class ProductController extends Controller
@@ -11,10 +10,13 @@ class ProductController extends Controller
     public function index(): View
     {
         $products = Product::query()->latest()->get();
-
-        return view('tahu.index', [
-            'products' => $products,
-            'showcaseProducts' => [
+        $showcaseProducts = $products->take(4)->map(fn (Product $product): array => [
+            'name' => $product->name,
+            'image' => asset('storage/'.$product->image_path),
+            'description' => 'Produk '.$product->name.' dari Tahu YR. Stok saat ini '.$product->stock.' unit.',
+        ])->values()->all();
+        if ($showcaseProducts === []) {
+            $showcaseProducts = [
                 [
                     'name' => 'Tahu Kuning',
                     'image' => asset('assets-admin/img/products/tahu-kuning.jpeg'),
@@ -35,7 +37,12 @@ class ProductController extends Controller
                     'image' => asset('assets-admin/img/products/susu-kedelai.jpeg'),
                     'description' => 'Susu kedelai orisinal siap minum bagi Anda yang menyukai rasa netral. Tingkat kemanisannya dapat diatur dengan menambahkan gula sesuai selera.',
                 ],
-            ],
+            ];
+        }
+
+        return view('tahu.index', [
+            'products' => $products,
+            'showcaseProducts' => $showcaseProducts,
         ]);
     }
 
@@ -43,7 +50,7 @@ class ProductController extends Controller
     {
         return view('tahu.product-detail', [
             'product' => $product,
-            'canPurchase' => auth()->user()?->role === User::ROLE_CUSTOMER,
+            'canPurchase' => auth()->user()?->isCustomerOrPartner() ?? false,
         ]);
     }
 }

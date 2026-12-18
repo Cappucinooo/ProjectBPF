@@ -24,10 +24,22 @@ class OrderCheckoutController extends Controller
     {
         $validated = $request->validate([
             'quantity' => ['required', 'integer', 'min:1'],
+            'order_type' => ['nullable', Rule::in([
+                Transaction::ORDER_TYPE_RETAIL,
+                Transaction::ORDER_TYPE_BULK,
+            ])],
+            'bulk_requested_date' => ['nullable', 'date', 'after_or_equal:today'],
+            'bulk_notes' => ['nullable', 'string', 'max:1000'],
         ]);
+        if (($validated['order_type'] ?? Transaction::ORDER_TYPE_RETAIL) === Transaction::ORDER_TYPE_BULK
+            && (int) $validated['quantity'] < 10) {
+            throw ValidationException::withMessages([
+                'quantity' => 'Pesanan jumlah besar minimal 10 unit.',
+            ]);
+        }
         $items = collect([$cart->line($product, (int) $validated['quantity'])]);
 
-        return $this->checkoutView($request, $items, false, $cart);
+        return $this->checkoutView($request, $items, false, $cart, $validated);
     }
 
     public function checkoutCart(Request $request, CustomerCart $cart): View|RedirectResponse
@@ -91,6 +103,7 @@ class OrderCheckoutController extends Controller
         Collection $items,
         bool $isCart,
         CustomerCart $cart,
+        array $orderPreferences = [],
     ): View {
         $customer = $request->user();
         abort_unless($customer instanceof User, 403);
@@ -119,6 +132,10 @@ class OrderCheckoutController extends Controller
             'defaultAddressId' => $defaultAddress?->getKey(),
             'addressMode' => $addresses->isEmpty() ? 'new' : 'saved',
             'qrisImagePath' => $this->qrisImagePath(),
+            'orderType' => $orderPreferences['order_type'] ?? Transaction::ORDER_TYPE_RETAIL,
+            'bulkRequestedDate' => $orderPreferences['bulk_requested_date'] ?? null,
+            'bulkNotes' => $orderPreferences['bulk_notes'] ?? null,
+            'isPartner' => $customer->isPartner(),
         ]);
     }
 
@@ -133,6 +150,15 @@ class OrderCheckoutController extends Controller
                 Transaction::PAYMENT_METHOD_COD,
                 Transaction::PAYMENT_METHOD_QRIS,
             ])],
+            'distance_km' => $customer->isPartner()
+                ? ['nullable']
+                : ['required', 'numeric', 'min:0', 'max:10'],
+            'order_type' => ['nullable', Rule::in([
+                Transaction::ORDER_TYPE_RETAIL,
+                Transaction::ORDER_TYPE_BULK,
+            ])],
+            'bulk_requested_date' => ['nullable', 'date', 'after_or_equal:today'],
+            'bulk_notes' => ['nullable', 'string', 'max:1000'],
             'address_mode' => ['required', Rule::in(['saved', 'new'])],
             'address_id' => $usingNewAddress
                 ? ['nullable']
@@ -159,11 +185,27 @@ class OrderCheckoutController extends Controller
             $rules['quantity'] = ['required', 'integer', 'min:1'];
         }
 
-        return $request->validate($rules, [
+        $validated = $request->validate($rules, [
             'shipping_postal_code.regex' => 'Kode pos harus berisi 5 sampai 10 angka.',
             'shipping_label.in' => 'Jenis alamat yang dipilih tidak valid.',
             'address_id.exists' => 'Alamat yang dipilih tidak valid.',
         ]);
+        $validated['order_type'] ??= Transaction::ORDER_TYPE_RETAIL;
+
+        if ($validated['order_type'] === Transaction::ORDER_TYPE_BULK) {
+            if (! $includeQuantity && $request->integer('quantity') < 10) {
+                throw ValidationException::withMessages([
+                    'quantity' => 'Pesanan jumlah besar minimal 10 unit.',
+                ]);
+            }
+            if ($includeQuantity && (int) ($validated['quantity'] ?? 0) < 10) {
+                throw ValidationException::withMessages([
+                    'quantity' => 'Pesanan jumlah besar minimal 10 unit.',
+                ]);
+            }
+        }
+
+        return $validated;
     }
 
     /**
@@ -278,6 +320,12 @@ class OrderCheckoutController extends Controller
             $firstLine = $orderLines[0];
             $firstProduct = $firstLine['product'];
             $isQris = $validated['payment_method'] === Transaction::PAYMENT_METHOD_QRIS;
+            $distanceKm = $currentCustomer->isPartner()
+                ? null
+                : (float) ($validated['distance_km'] ?? 0);
+            $deliveryFee = $currentCustomer->isPartner()
+                ? 0
+                : $this->deliveryFeeForDistance($distanceKm);
             $transaction = Transaction::query()->create([
                 'user_id' => $currentCustomer->getKey(),
                 'customer_name' => $currentCustomer->name,
@@ -288,7 +336,12 @@ class OrderCheckoutController extends Controller
                     : 'Pesanan beberapa produk',
                 'quantity' => $totalQuantity,
                 'unit_price' => $firstLine['unit_price'],
-                'total_amount' => $totalAmount,
+                'total_amount' => $totalAmount + $deliveryFee,
+                'delivery_fee' => $deliveryFee,
+                'distance_km' => $distanceKm,
+                'order_type' => $validated['order_type'] ?? Transaction::ORDER_TYPE_RETAIL,
+                'bulk_requested_date' => $validated['bulk_requested_date'] ?? null,
+                'bulk_notes' => $validated['bulk_notes'] ?? null,
                 'status' => $isQris ? Transaction::STATUS_AWAITING_PAYMENT : Transaction::STATUS_PENDING,
                 'payment_method' => $validated['payment_method'],
                 'payment_status' => $isQris
@@ -331,6 +384,25 @@ class OrderCheckoutController extends Controller
     /**
      * @param  array<string, mixed>  $validated
      */
+    private function deliveryFeeForDistance(float $distanceKm): int
+    {
+        if ($distanceKm <= 4) {
+            return 10000;
+        }
+
+        if ($distanceKm <= 6) {
+            return 15000;
+        }
+
+        if ($distanceKm <= 10) {
+            return 22000;
+        }
+
+        throw ValidationException::withMessages([
+            'distance_km' => 'Jarak pengantaran maksimal 10 km.',
+        ]);
+    }
+
     private function assertQrisAvailable(array $validated): void
     {
         if (

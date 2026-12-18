@@ -32,6 +32,7 @@ class ProductController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'stock' => ['required', 'integer', 'min:0', 'max:2147483647'],
+            'limited_stock_threshold' => ['required', 'integer', 'min:1', 'max:2147483647'],
             'price' => ['required', 'integer', 'min:0', 'max:999999999999999'],
             'photo' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ]);
@@ -39,6 +40,7 @@ class ProductController extends Controller
         Product::create([
             'name' => $validated['name'],
             'stock' => $validated['stock'],
+            'limited_stock_threshold' => $validated['limited_stock_threshold'],
             'price' => $validated['price'],
             'image_path' => $this->storePhoto($validated['photo']),
         ]);
@@ -60,6 +62,7 @@ class ProductController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'stock' => ['required', 'integer', 'min:0', 'max:2147483647'],
+            'limited_stock_threshold' => ['required', 'integer', 'min:1', 'max:2147483647'],
             'price' => ['required', 'integer', 'min:0', 'max:999999999999999'],
             'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ]);
@@ -68,6 +71,7 @@ class ProductController extends Controller
         $product->fill([
             'name' => $validated['name'],
             'stock' => $validated['stock'],
+            'limited_stock_threshold' => $validated['limited_stock_threshold'],
             'price' => $validated['price'],
         ]);
 

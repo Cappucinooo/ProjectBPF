@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['name', 'stock', 'price', 'image_path'])]
+#[Fillable(['name', 'stock', 'limited_stock_threshold', 'price', 'image_path'])]
 class Product extends Model
 {
     /** @use HasFactory<ProductFactory> */
@@ -23,6 +23,7 @@ class Product extends Model
     {
         return [
             'stock' => 'integer',
+            'limited_stock_threshold' => 'integer',
             'price' => 'integer',
         ];
     }

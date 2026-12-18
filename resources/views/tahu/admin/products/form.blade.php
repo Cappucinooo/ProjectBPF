@@ -20,6 +20,17 @@
                 <div class="invalid-feedback">{{ $message }}</div>
             @enderror
         </div>
+        <div>
+            <label for="limited_stock_threshold" class="form-label fw-semibold">Ambang stok terbatas</label>
+            <input id="limited_stock_threshold" name="limited_stock_threshold" type="number"
+                value="{{ old('limited_stock_threshold', $product->limited_stock_threshold ?? 10) }}"
+                class="form-control @error('limited_stock_threshold') is-invalid @enderror"
+                min="1" max="2147483647" step="1" required>
+            @error('limited_stock_threshold')
+                <div class="invalid-feedback">{{ $message }}</div>
+            @enderror
+            <div class="form-text">Jika stok tersisa sampai angka ini, status pelanggan akan menampilkan “Stok terbatas”.</div>
+        </div>
 
         <div class="col-md-3">
             <label for="stock" class="form-label fw-semibold">Stok (unit)</label>

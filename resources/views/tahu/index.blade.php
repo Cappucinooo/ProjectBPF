@@ -613,6 +613,17 @@
             @if (session('status'))
                 <div class="alert alert-success" role="status">{{ session('status') }}</div>
             @endif
+            @auth
+                @if (auth()->user()->isPartner() && auth()->user()->partner_status === \App\Models\User::PARTNER_STATUS_PENDING)
+                    <div class="alert alert-warning" role="status">
+                        Pendaftaran mitra Anda menunggu persetujuan admin. Fitur pembelian mitra akan aktif setelah disetujui.
+                    </div>
+                @elseif (auth()->user()->isPartner() && auth()->user()->partner_status === \App\Models\User::PARTNER_STATUS_REJECTED)
+                    <div class="alert alert-danger" role="status">
+                        Pendaftaran mitra Anda ditolak. Silakan hubungi admin untuk informasi lebih lanjut.
+                    </div>
+                @endif
+            @endauth
 
             <div class="featured-grid">
                 @forelse ($products as $item)
@@ -621,9 +632,18 @@
                             <img class="menu-image" src="{{ asset('storage/'.$item->image_path) }}"
                                 alt="{{ $item->name }}" loading="lazy">
                             <div class="menu-card-body">
-                                <span class="menu-tag">{{ $item->stock > 0 ? 'Stok tersedia' : 'Stok habis' }}</span>
+                                @if ($item->stock === 0)
+                                    <span class="menu-tag">Stok habis</span>
+                                @elseif ($item->stock <= $item->limited_stock_threshold)
+                                    <span class="menu-tag">Stok terbatas</span>
+                                @else
+                                    <span class="menu-tag">Stok tersedia</span>
+                                @endif
                                 <h3>{{ $item->name }}</h3>
                                 <p>{{ $item->stock }} unit tersedia</p>
+                                <p class="small text-muted mb-2">
+                                    Pembaruan stok: {{ $item->updated_at?->locale('id')->diffForHumans() ?? 'Belum tersedia' }}
+                                </p>
                                 <div class="d-flex align-items-center justify-content-between gap-2">
                                     <span class="menu-price">Rp{{ number_format($item->price, 0, ',', '.') }}</span>
                                     <span class="menu-link">Lihat detail <span aria-hidden="true">→</span></span>

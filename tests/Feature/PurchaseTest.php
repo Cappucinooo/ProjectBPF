@@ -44,7 +44,9 @@ class PurchaseTest extends TestCase
             'product_name' => 'Ampas Tahu',
             'quantity' => 3,
             'unit_price' => 40000,
-            'total_amount' => 120000,
+            'total_amount' => 130000,
+            'delivery_fee' => 10000,
+            'distance_km' => 3.0,
             'payment_method' => Transaction::PAYMENT_METHOD_COD,
             'payment_status' => Transaction::PAYMENT_STATUS_DUE_ON_DELIVERY,
             'status' => Transaction::STATUS_PENDING,
@@ -99,6 +101,7 @@ class PurchaseTest extends TestCase
                 'payment_method' => Transaction::PAYMENT_METHOD_COD,
                 'address_mode' => 'saved',
                 'address_id' => $savedAddress->id,
+                'distance_km' => 3,
             ])
             ->assertRedirect(route('transactions.show', 1));
 
@@ -214,10 +217,152 @@ class PurchaseTest extends TestCase
                 'payment_method' => Transaction::PAYMENT_METHOD_COD,
                 'address_mode' => 'saved',
                 'address_id' => $otherAddress->id,
+                'distance_km' => 3,
             ])
             ->assertSessionHasErrors(['address_id']);
 
         $this->assertSame(2, $product->fresh()->stock);
+        $this->assertDatabaseCount('transactions', 0);
+    }
+
+    public function test_customer_can_place_a_bulk_order_without_delivery_fee(): void
+    {
+        $customer = User::factory()->create();
+        $product = Product::factory()->create(['stock' => 30, 'price' => 5000]);
+
+        $response = $this->actingAs($customer)
+            ->post(route('transactions.store', $product), [
+                ...$this->addressPayload(),
+                'quantity' => 10,
+                'payment_method' => Transaction::PAYMENT_METHOD_COD,
+                'order_type' => Transaction::ORDER_TYPE_BULK,
+                'bulk_requested_date' => now()->addWeek()->toDateString(),
+                'bulk_notes' => 'Untuk acara desa',
+            ]);
+
+        $response->assertRedirect(route('transactions.show', 1));
+        $this->assertDatabaseHas('transactions', [
+            'user_id' => $customer->id,
+            'quantity' => 10,
+            'order_type' => Transaction::ORDER_TYPE_BULK,
+            'total_amount' => 60000,
+            'delivery_fee' => 10000,
+            'distance_km' => 3.0,
+            'bulk_notes' => 'Untuk acara desa',
+        ]);
+    }
+
+    #[DataProvider('deliveryDistanceFees')]
+    public function test_customer_delivery_fee_follows_distance_tiers(float $distance, int $fee): void
+    {
+        $customer = User::factory()->create();
+        $product = Product::factory()->create(['stock' => 10, 'price' => 5000]);
+
+        $this->actingAs($customer)
+            ->post(route('transactions.store', $product), [
+                ...$this->addressPayload(),
+                'distance_km' => $distance,
+                'quantity' => 1,
+                'payment_method' => Transaction::PAYMENT_METHOD_COD,
+            ])
+            ->assertRedirect(route('transactions.show', 1));
+
+        $this->assertDatabaseHas('transactions', [
+            'user_id' => $customer->id,
+            'distance_km' => $distance,
+            'delivery_fee' => $fee,
+            'total_amount' => 5000 + $fee,
+        ]);
+    }
+
+    public static function deliveryDistanceFees(): array
+    {
+        return [
+            '0 km' => [0.0, 10000],
+            '4 km' => [4.0, 10000],
+            '5 km' => [5.0, 15000],
+            '6 km' => [6.0, 15000],
+            '7 km' => [7.0, 22000],
+            '10 km' => [10.0, 22000],
+        ];
+    }
+
+    public function test_pending_partner_cannot_purchase_products(): void
+    {
+        $partner = User::factory()->create([
+            'role' => User::ROLE_PARTNER,
+            'partner_status' => User::PARTNER_STATUS_PENDING,
+        ]);
+        $product = Product::factory()->create(['stock' => 10]);
+
+        $this->actingAs($partner)
+            ->post(route('transactions.store', $product), [
+                ...$this->addressPayload(),
+                'quantity' => 1,
+                'payment_method' => Transaction::PAYMENT_METHOD_COD,
+                'order_type' => Transaction::ORDER_TYPE_RETAIL,
+            ])
+            ->assertForbidden();
+
+        $this->assertDatabaseCount('transactions', 0);
+    }
+
+    public function test_partner_receives_free_delivery_and_no_distance_fee(): void
+    {
+        $partner = User::factory()->create([
+            'role' => User::ROLE_PARTNER,
+            'partner_status' => User::PARTNER_STATUS_APPROVED,
+        ]);
+        $product = Product::factory()->create(['stock' => 10, 'price' => 5000]);
+
+        $this->actingAs($partner)
+            ->post(route('transactions.store', $product), [
+                ...$this->addressPayload(),
+                'quantity' => 1,
+                'payment_method' => Transaction::PAYMENT_METHOD_COD,
+            ])
+            ->assertRedirect(route('transactions.show', 1));
+
+        $this->assertDatabaseHas('transactions', [
+            'user_id' => $partner->id,
+            'distance_km' => null,
+            'delivery_fee' => 0,
+            'total_amount' => 5000,
+        ]);
+    }
+
+    public function test_customer_cannot_order_beyond_ten_kilometers(): void
+    {
+        $customer = User::factory()->create();
+        $product = Product::factory()->create(['stock' => 10, 'price' => 5000]);
+
+        $this->actingAs($customer)
+            ->post(route('transactions.store', $product), [
+                ...$this->addressPayload(),
+                'distance_km' => 10.1,
+                'quantity' => 1,
+                'payment_method' => Transaction::PAYMENT_METHOD_COD,
+            ])
+            ->assertSessionHasErrors(['distance_km']);
+
+        $this->assertDatabaseCount('transactions', 0);
+    }
+
+    public function test_bulk_order_requires_at_least_ten_units(): void
+    {
+        $customer = User::factory()->create();
+        $product = Product::factory()->create(['stock' => 20]);
+
+        $this->actingAs($customer)
+            ->post(route('transactions.store', $product), [
+                ...$this->addressPayload(),
+                'quantity' => 5,
+                'payment_method' => Transaction::PAYMENT_METHOD_COD,
+                'order_type' => Transaction::ORDER_TYPE_BULK,
+            ])
+            ->assertSessionHasErrors(['quantity']);
+
+        $this->assertSame(20, $product->fresh()->stock);
         $this->assertDatabaseCount('transactions', 0);
     }
 
@@ -375,6 +520,7 @@ class PurchaseTest extends TestCase
             'shipping_street' => 'Jalan Tahu Nomor 1',
             'shipping_address_details' => 'Dekat toko tahu',
             'shipping_label' => 'home',
+            'distance_km' => 3,
         ];
     }
 }

@@ -43,6 +43,8 @@ Route::middleware(['auth', 'can:view-own-transactions'])->group(function (): voi
         ->name('transactions.confirm-receipt');
     Route::post('/pesanan-saya/{transaction}/pengembalian', [CustomerTransactionController::class, 'storeReturnRequest'])
         ->name('transactions.return-requests.store');
+    Route::post('/pesanan-saya/{transaction}/laporkan-penjualan-titipan', [CustomerTransactionController::class, 'reportConsignmentSales'])
+        ->name('transactions.consignment.report');
 });
 Route::middleware(['auth', 'can:manage-customer-profile'])->group(function (): void {
     Route::get('/akun-saya', [CustomerProfileController::class, 'edit'])->name('profile.edit');
@@ -73,6 +75,10 @@ Route::middleware(['auth', 'can:manage-users'])
     ->name('admin.')
     ->group(function (): void {
         Route::resource('users', AdminUserController::class)->except(['show']);
+        Route::patch('/users/{user}/approve-partner', [AdminUserController::class, 'approvePartner'])
+            ->name('users.approve-partner');
+        Route::patch('/users/{user}/reject-partner', [AdminUserController::class, 'rejectPartner'])
+            ->name('users.reject-partner');
     });
 
 Route::middleware(['auth', 'can:manage-products'])
@@ -117,6 +123,8 @@ Route::middleware(['auth', 'can:manage-transactions'])
             ->name('transactions.verify-payment');
         Route::patch('/transactions/{transaction}/reject-payment', [AdminTransactionController::class, 'rejectPayment'])
             ->name('transactions.reject-payment');
+        Route::patch('/transactions/{transaction}/settle-consignment', [AdminTransactionController::class, 'settleConsignment'])
+            ->name('transactions.settle-consignment');
         Route::patch('/transactions/{transaction}/advance', [AdminTransactionController::class, 'advance'])
             ->name('transactions.advance');
     });

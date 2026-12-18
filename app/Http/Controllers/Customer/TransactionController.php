@@ -315,6 +315,51 @@ class TransactionController extends Controller
             ->with('status', 'Penerimaan dikonfirmasi. Pesanan selesai dan dana ditandai siap dilepaskan.');
     }
 
+    public function reportConsignmentSales(Request $request, Transaction $transaction): RedirectResponse
+    {
+        $this->authorizeCustomerTransaction($request, $transaction);
+        $validated = $request->validate([
+            'consignment_sold_quantity' => ['required', 'integer', 'min:0'],
+        ]);
+
+        DB::transaction(function () use ($transaction, $validated): void {
+            $current = Transaction::query()
+                ->lockForUpdate()
+                ->findOrFail($transaction->getKey());
+
+            abort_unless(
+                $current->payment_method === Transaction::PAYMENT_METHOD_CONSIGNMENT
+                && $current->order_type === Transaction::ORDER_TYPE_CONSIGNMENT,
+                404,
+            );
+
+            $soldQuantity = (int) $validated['consignment_sold_quantity'];
+            if ($soldQuantity > $current->quantity) {
+                throw ValidationException::withMessages([
+                    'consignment_sold_quantity' => 'Jumlah terjual tidak boleh melebihi jumlah stok titipan.',
+                ]);
+            }
+
+            $remainingQuantity = $current->quantity - $soldQuantity;
+            $salesAmount = $soldQuantity * $current->unit_price;
+
+            $current->consignment_sold_quantity = $soldQuantity;
+            $current->consignment_remaining_quantity = $remainingQuantity;
+            $current->consignment_sales_amount = $salesAmount;
+            $current->consignment_reported_at = now();
+            $current->save();
+            $current->histories()->create([
+                'status' => $current->status,
+                'title' => 'Penjualan titipan dilaporkan',
+                'description' => $soldQuantity.' unit terjual, sisa titipan '.$remainingQuantity.' unit.',
+            ]);
+        });
+
+        return redirect()
+            ->route('transactions.show', $transaction)
+            ->with('status', 'Penjualan titipan berhasil dilaporkan.');
+    }
+
     private function authorizeCustomerTransaction(Request $request, Transaction $transaction): void
     {
         $customer = $request->user();

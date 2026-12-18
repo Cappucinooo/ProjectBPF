@@ -147,6 +147,63 @@
             opacity: 1;
         }
 
+        .auth-role-options {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: .65rem;
+        }
+
+        .auth-role-option {
+            position: relative;
+            cursor: pointer;
+        }
+
+        .auth-role-option input {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .auth-role-card {
+            display: block;
+            min-height: 2.65rem;
+            border: 1px solid var(--auth-line);
+            border-radius: .72rem;
+            background: #fff;
+            padding: .55rem .75rem;
+            font: inherit;
+            font-size: .87rem;
+            transition: border-color .16s ease, box-shadow .16s ease, background-color .16s ease;
+        }
+
+        .auth-role-card strong,
+        .auth-role-card small {
+            display: block;
+        }
+
+        .auth-role-card strong {
+            color: var(--auth-ink);
+            font-size: .87rem;
+            font-weight: 700;
+        }
+
+        .auth-role-card small {
+            color: var(--auth-muted);
+            font-size: .75rem;
+            line-height: 1.35;
+        }
+
+        .auth-role-option input:checked + .auth-role-card {
+            border-color: #d99700;
+            background: #fffaf0;
+            box-shadow: 0 0 0 .16rem rgba(232, 164, 0, .12);
+        }
+
+        .auth-role-option input:focus-visible + .auth-role-card {
+            outline: 2px solid #9eb4d4;
+            outline-offset: 2px;
+        }
+
         .auth-password-toggle {
             display: inline-flex;
             width: 2.7rem;
@@ -264,6 +321,10 @@
 
             .auth-description {
                 margin-bottom: 1.5rem;
+            }
+
+            .auth-role-options {
+                grid-template-columns: 1fr;
             }
         }
     </style>

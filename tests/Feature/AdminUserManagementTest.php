@@ -42,7 +42,8 @@ class AdminUserManagementTest extends TestCase
             ->assertOk()
             ->assertSee('name="role"', false)
             ->assertSee('Admin')
-            ->assertSee('Kurir');
+            ->assertSee('Kurir')
+            ->assertSee('Mitra');
 
         $customer = User::factory()->create([
             'role' => User::ROLE_CUSTOMER,
@@ -79,6 +80,21 @@ class AdminUserManagementTest extends TestCase
         $this->assertDatabaseHas('user', [
             'email' => 'kurir-baru@example.com',
             'role' => User::ROLE_COURIER,
+        ]);
+
+        $this->post(route('admin.users.store'), [
+            'name' => 'Mitra Baru',
+            'username' => 'mitra-baru',
+            'email' => 'mitra-baru@example.com',
+            'password' => 'secure-pass-123',
+            'password_confirmation' => 'secure-pass-123',
+            'role' => User::ROLE_PARTNER,
+        ])->assertRedirect(route('admin.users.index'));
+
+        $this->assertDatabaseHas('user', [
+            'email' => 'mitra-baru@example.com',
+            'role' => User::ROLE_PARTNER,
+            'partner_status' => User::PARTNER_STATUS_APPROVED,
         ]);
     }
 

@@ -284,6 +284,7 @@ class CustomerOrderLifecycleTest extends TestCase
             'shipping_postal_code' => '40132',
             'shipping_street' => 'Jalan QRIS Nomor 1',
             'shipping_label' => 'home',
+            'distance_km' => 3,
         ];
     }
 }

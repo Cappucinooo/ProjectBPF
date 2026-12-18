@@ -50,12 +50,35 @@
                                     <span class="badge bg-danger">Admin</span>
                                 @elseif ($user->isCourier())
                                     <span class="badge bg-info text-dark">Kurir</span>
+                                @elseif ($user->isPartner())
+                                    @if ($user->partner_status === \App\Models\User::PARTNER_STATUS_APPROVED)
+                                        <span class="badge bg-warning text-dark">Mitra disetujui</span>
+                                    @elseif ($user->partner_status === \App\Models\User::PARTNER_STATUS_REJECTED)
+                                        <span class="badge bg-danger">Mitra ditolak</span>
+                                    @else
+                                        <span class="badge bg-secondary">Mitra menunggu</span>
+                                    @endif
                                 @else
                                     <span class="badge bg-gray-200 text-gray-700">Pelanggan</span>
                                 @endif
                             </td>
                             <td>
                                 <div class="d-flex justify-content-end gap-2">
+                                    @if ($user->isPartner() && $user->partner_status !== \App\Models\User::PARTNER_STATUS_APPROVED)
+                                        <form method="POST" action="{{ route('admin.users.approve-partner', $user) }}">
+                                            @csrf
+                                            @method('PATCH')
+                                            <button class="btn btn-sm btn-success" type="submit">Setujui</button>
+                                        </form>
+                                    @endif
+                                    @if ($user->isPartner() && $user->partner_status === \App\Models\User::PARTNER_STATUS_PENDING)
+                                        <form method="POST" action="{{ route('admin.users.reject-partner', $user) }}"
+                                            onsubmit="return confirm('Tolak pendaftaran mitra ini?')">
+                                            @csrf
+                                            @method('PATCH')
+                                            <button class="btn btn-sm btn-outline-danger" type="submit">Tolak</button>
+                                        </form>
+                                    @endif
                                     <a class="btn btn-sm btn-outline-primary"
                                         href="{{ route('admin.users.edit', $user) }}">
                                         <svg class="me-1" width="14" height="14" viewBox="0 0 24 24" fill="none"
